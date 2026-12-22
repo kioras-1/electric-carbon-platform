@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知识图谱 - 基于知识图谱的电碳核算系统</title>
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link href="vendor/fontawesome-6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* 知识图谱专用样式 */
+        .graph-container {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            position: relative;
+            overflow: visible;
+            height: calc(100vh - 200px);
+        }
+        
+        /* SVG 图谱样式 */
+        .knowledge-svg {
+            width: 100%;
+            height: 100%;
+            transition: transform 0.3s ease;
+            cursor: grab;
+            transform-origin: center;
+        }
+        
+        .knowledge-svg:active {
+            cursor: grabbing;
+        }
+        
+        /* 节点样式 */
+        .kg-node {
+            cursor: pointer;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.1));
+        }
+        
+        .kg-node:hover {
+            filter: drop-shadow(3px 3px 6px rgba(0,0,0,0.2));
+        }
+        
+        .kg-node:hover + .kg-node-label {
+            font-weight: bold;
+        }
+        
+        /* 节点选中效果 - 移除可能导致抽搐的变换 */
+        .kg-node.selected {
+            stroke-width: 3;
+            stroke: #ffc107;
+            filter: drop-shadow(3px 3px 8px rgba(255, 193, 7, 0.5));
+            cursor: pointer;
+        }
+        
+        /* 节点组样式 */
+        .kg-node-group {
+            cursor: pointer;
+        }
+        
+        .kg-node-group:hover {
+            filter: drop-shadow(3px 3px 6px rgba(0,0,0,0.2));
+        }
+        
+        .kg-node-group.selected {
+            filter: drop-shadow(3px 3px 8px rgba(255, 193, 7, 0.5));
+        }
+        
+        /* 连接线高亮效果 */
+        .kg-link.highlighted {
+            stroke: #ff6b6b;
+            stroke-width: 2.5;
+            opacity: 0.9;
+            filter: drop-shadow(1px 1px 3px rgba(255, 107, 107, 0.5));
+        }
+        
+        /* 节点组交互 - 移除缩放效果，避免节点乱动 */
+        .kg-node-group:hover {
+            cursor: pointer;
+            /* 移除 transform 和 transition 以防止节点乱动 */
+        }
+        
+        /* 修复SVG变换后的交互问题 */
+        .knowledge-svg {
+            transform-origin: 0 0;
+            pointer-events: all;
+        }
+        
+        /* 脉冲动画 */
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.7);
+            }
+            70% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 10px rgba(255, 193, 7, 0);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 193, 7, 0);
+            }
+        }
+        
+        /* 呼吸动画 */
+        .breathing-animation {
+            animation: breathing 2s infinite;
+        }
+        
+        @keyframes breathing {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.8;
+                transform: scale(1.05);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        /* 节点标签 */
+        .kg-node-label {
+            font-size: 12px;
+            font-weight: 500;
+            text-anchor: middle;
+            dominant-baseline: central;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            fill: #333;
+        }
+        
+        /* 连接线样式 */
+        .kg-link {
+            stroke: #666;
+            stroke-width: 2;
+            fill: none;
+            transition: all 0.3s ease;
+            marker-end: url(#arrowhead);
+        }
+        
+        .kg-link:hover {
+            stroke: #007bff;
+            stroke-width: 3;
+        }
+        
+        /* 关系标签 */
+        .kg-relation-label {
+            font-size: 10px;
+            fill: #666;
+            text-anchor: middle;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .kg-link:hover + .kg-relation-label {
+            fill: #007bff;
+            font-weight: bold;
+            font-size: 11px;
+        }
+        
+        /* 不同类型节点的颜色 */
+        .node-energy { fill: #28a745; stroke: #1e7e34; }
+        .node-process { fill: #dc3545; stroke: #c82333; }
+        .node-emission { fill: #6c757d; stroke: #545b62; }
+        .node-factor { fill: #007bff; stroke: #0056b3; }
+        .node-standard { fill: #ffc107; stroke: #d39e00; }
+        .node-technology { fill: #20c997; stroke: #1aa179; }
+        .node-company { fill: #fd7e14; stroke: #e8590c; }
+        .node-region { fill: #6f42c1; stroke: #5a2d91; }
+        .node-equipment { fill: #17a2b8; stroke: #138496; }
+        
+        /* 图例样式 */
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            margin-right: 8px;
+            border: 2px solid #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        
+        /* 控制面板样式 */
+        .control-panel {
+            background: #f8f9fa;
+            border-right: 1px solid #dee2e6;
+            height: calc(100vh - 56px);
+            overflow-y: auto;
+        }
+        
+        .graph-stats {
+            background: #e9ecef;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+        
+        /* 缩放控制 */
+        .zoom-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 100;
+            background: white;
+            border-radius: 4px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 5px;
+        }
+        
+        .zoom-controls button {
+            display: block;
+            margin: 5px 0;
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .zoom-controls button:hover {
+            background: #f8f9fa;
+            border-color: #007bff;
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .control-panel {
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid #dee2e6;
+            }
+            
+            .graph-container {
+                height: 60vh;
+            }
+            
+            .kg-node-label {
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1>电碳知识图谱</h1>
+            <div class="header-actions">
+                <button class="profile-btn" onclick="window.location.href='dashboard.html'">返回主页</button>
+                <button class="logout-btn" onclick="localStorage.removeItem('token'); window.location.href='index.html';">退出登录</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- 左侧控制面板 -->
+            <div class="col-lg-3 control-panel p-3">
+                <h4 class="mb-4">
+                    <i class="fas fa-project-diagram text-primary me-2"></i>电碳知识图谱
+                </h4>
+
+                <!-- 图谱统计 -->
+                <div class="graph-stats">
+                    <h6 class="text-primary mb-2">
+                        <i class="fas fa-chart-bar me-1"></i>图谱统计
+                    </h6>
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="fw-bold text-success" id="nodeCount">0</div>
+                            <small class="text-muted">实体节点</small>
+                        </div>
+                        <div class="col-6">
+                            <div class="fw-bold text-info" id="linkCount">0</div>
+                            <small class="text-muted">关系连接</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 删除了文本输入区域 -->
+
+                <!-- 节点信息显示区 -->
+                <div class="card mb-3">
+                    <div class="card-header bg-info text-white">
+                        <h6 class="mb-0">
+                            <i class="fas fa-info-circle me-1"></i>节点详情
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div id="nodeDetails">
+                            <p class="text-muted small mb-0">
+                                <i class="fas fa-hand-pointer me-1"></i>
+                                点击节点查看详细信息
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 图例 -->
+                <div class="card mb-3">
+                    <div class="card-header bg-warning text-dark">
+                        <h6 class="mb-0">
+                            <i class="fas fa-palette me-1"></i>节点类型图例
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="legend-item">
+                            <div class="legend-color node-energy"></div>
+                            <span>能源类型</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color node-process"></div>
+                            <span>处理流程</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color node-emission"></div>
+                            <span>排放物质</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color node-factor"></div>
+                            <span>计算因子</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color node-standard"></div>
+                            <span>行业标准</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color node-technology"></div>
+                            <span>减排技术</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color node-company"></div>
+                            <span>电力公司</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color node-region"></div>
+                            <span>地区</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color node-equipment"></div>
+                            <span>设备组件</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 使用提示 -->
+                <div class="card">
+                    <div class="card-header bg-secondary text-white">
+                        <h6 class="mb-0">
+                            <i class="fas fa-lightbulb me-1"></i>使用提示
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled text-sm space-y-1">
+                            <li><i class="fas fa-check-circle text-success me-1"></i> 点击节点查看详细信息</li>
+                            <li><i class="fas fa-check-circle text-success me-1"></i> 双击节点可展开相关概念</li>
+                            <li><i class="fas fa-check-circle text-success me-1"></i> 拖动节点可调整位置</li>
+                            <li><i class="fas fa-check-circle text-success me-1"></i> 使用鼠标滚轮或缩放按钮调整视图</li>
+                            <li><i class="fas fa-check-circle text-success me-1"></i> 点击图谱空白区域可取消选中</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧重定向提示区域 -->
+            <div class="col-lg-9 p-0">
+                <!-- 重定向提示 -->
+                <div class="d-flex align-items-center justify-content-center" style="height: calc(100vh - 56px);">
+                    <div class="text-center">
+                        <div class="mb-4">
+                            <i class="fas fa-exclamation-triangle text-warning" style="font-size: 4rem;"></i>
+                        </div>
+                        <h3 class="mb-3">页面已迁移</h3>
+                        <p class="text-muted mb-4">知识图谱功能已迁移到碳工具页面，请点击下方按钮前往新页面。</p>
+                        <div class="d-flex gap-3 justify-content-center">
+                            <a href="carbon-tools.html" class="btn btn-primary btn-lg">
+                                <i class="fas fa-arrow-right me-2"></i>前往碳工具页面
+                            </a>
+                            <a href="index.html" class="btn btn-outline-secondary btn-lg">
+                                <i class="fas fa-home me-2"></i>返回首页
+                            </a>
+                        </div>
+                        <div class="mt-4">
+                            <small class="text-muted">页面将在 <span id="countdown">5</span> 秒后自动跳转...</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 通知消息组件 -->
+    <div id="graphNotification" class="position-fixed bottom-3 right-3 z-50 alert fade" style="min-width: 300px;"></div>
+
+    <!-- Bootstrap JavaScript -->
+    <script src="js/bootstrap.bundle.min.js"></script>
+    
+    <!-- 自动重定向脚本 -->
+    <script>
+        // 自动重定向倒计时
+        let countdown = 5;
+        const countdownElement = document.getElementById('countdown');
+        
+        const timer = setInterval(() => {
+            countdown--;
+            if (countdownElement) {
+                countdownElement.textContent = countdown;
+            }
+            
+            if (countdown <= 0) {
+                clearInterval(timer);
+                window.location.href = 'carbon-tools.html';
+            }
+        }, 1000);
+        
+        // 立即重定向按钮事件
+        document.addEventListener('DOMContentLoaded', function() {
+            const redirectBtn = document.querySelector('a[href="carbon-tools.html"]');
+            if (redirectBtn) {
+                redirectBtn.addEventListener('click', function() {
+                    clearInterval(timer);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

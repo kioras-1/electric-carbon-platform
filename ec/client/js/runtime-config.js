@@ -1,0 +1,1 @@
+window.EC_RUNTIME_CONFIG = window.EC_RUNTIME_CONFIG || {};

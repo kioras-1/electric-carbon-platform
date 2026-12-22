@@ -1,0 +1,18 @@
+{
+  "generator_version": "factor-simulation-v2.0.0",
+  "seed": 20261210,
+  "boundary_id": "simulation-generation-co2-v1",
+  "period_start": "2026-01-01T00:00:00+08:00",
+  "period_end": "2026-01-08T00:00:00+08:00",
+  "thermal_fuel_kg_per_kwh": {
+    "plant-01": 0.31,
+    "plant-02": 0.34,
+    "plant-03": 0.36
+  },
+  "fuel_carbon_fraction": 0.68,
+  "fuel_oxidation_fraction": 0.99,
+  "nonthermal_operational_co2_kg_per_kwh": 0.0,
+  "external_factor_low": 0.15,
+  "external_factor_high": 1.05,
+  "note": "全部为功能验证用仿真设定；不沿用专利一 CO2e 排放参数，不代表官方或真实业务数据"
+}

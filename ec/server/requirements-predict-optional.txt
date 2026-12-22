@@ -1,0 +1,6 @@
+# Optional standalone DBN predictor; not started by the main platform.
+-r requirements.txt
+numpy==1.26.4
+pandas==2.1.4
+scikit-learn==1.3.2
+pgmpy==0.1.24

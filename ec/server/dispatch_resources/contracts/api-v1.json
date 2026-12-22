@@ -1,0 +1,232 @@
+{
+  "contract_version": "1.0",
+  "base_path": "/api/dispatch",
+  "envelope": {
+    "success": "boolean",
+    "data": "object|array|null",
+    "error": "null|{code,message,details?}"
+  },
+  "authorization": "独立工程仅在本机提供仿真开发，不含生产账号。所有业务路由预留服务端 authorize 回调；迁移 A2 时必须接入 JWT、admin 与 owner 权限后开放。",
+  "job_states": [
+    "queued",
+    "running",
+    "succeeded",
+    "failed",
+    "interrupted",
+    "cancelled"
+  ],
+  "job_policy": "训练及调度提交返回 202 和任务 id；客户端轮询。失败保留原因；重启中断任务标为 interrupted，不虚报完成。",
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "access": "public",
+      "status": "implemented",
+      "response": "service,version,contract_version,stage,status,algorithm_ready"
+    },
+    {
+      "method": "GET",
+      "path": "/contract",
+      "access": "public",
+      "status": "implemented",
+      "response": "本契约"
+    },
+    {
+      "method": "GET",
+      "path": "/graph",
+      "access": "user",
+      "status": "implemented",
+      "request": "query: dataset_id,region_id,time_start",
+      "response": "dataset_version,nodes,relations,period_records"
+    },
+    {
+      "method": "GET",
+      "path": "/graph/entities/<entity_id>",
+      "access": "user",
+      "status": "implemented",
+      "response": "entity,attributes,relations,source"
+    },
+    {
+      "method": "POST",
+      "path": "/datasets",
+      "access": "admin",
+      "status": "implemented",
+      "request": "JSON 数据集，见 data-v1.md",
+      "response": "201: dataset_id,version,validation_summary"
+    },
+    {
+      "method": "POST",
+      "path": "/datasets/generate",
+      "access": "admin",
+      "status": "implemented",
+      "request": "seed,period_count,scenario_types,generator_version",
+      "response": "201: dataset_id,version,generation_config"
+    },
+    {
+      "method": "GET",
+      "path": "/scenarios",
+      "access": "user",
+      "status": "implemented",
+      "request": "query: dataset_id",
+      "response": "scenarios"
+    },
+    {
+      "method": "POST",
+      "path": "/validate",
+      "access": "user",
+      "status": "implemented",
+      "request": "dataset_id,scenario_id,overrides?",
+      "response": "input_valid,feasibility: feasible|infeasible|unknown,issues"
+    },
+    {
+      "method": "POST",
+      "path": "/train-jobs",
+      "access": "admin",
+      "status": "implemented",
+      "request": "dataset_id,split_id,training_config,seed",
+      "response": "202: job_id,state"
+    },
+    {
+      "method": "GET",
+      "path": "/train-jobs/<job_id>",
+      "access": "admin",
+      "status": "implemented",
+      "response": "state,progress,metrics,error,model_id"
+    },
+    {
+      "method": "GET",
+      "path": "/models",
+      "access": "user",
+      "status": "implemented",
+      "response": "accepted model cards and held-out metrics"
+    },
+    {
+      "method": "POST",
+      "path": "/runs",
+      "access": "user",
+      "status": "implemented",
+      "request": "dataset_id,scenario_id,model_id,overrides?",
+      "response": "202: run_id,state"
+    },
+    {
+      "method": "GET",
+      "path": "/runs/<run_id>",
+      "access": "owner_or_admin",
+      "status": "implemented",
+      "response": "state,input_snapshot,model_version,plans,emissions,constraint_checks,timings"
+    },
+    {
+      "method": "GET",
+      "path": "/runs/<run_id>/export",
+      "access": "owner_or_admin",
+      "status": "implemented",
+      "response": "CSV 文件，带仿真标识、单位、版本和方案来源"
+    },
+    {
+      "method": "GET",
+      "path": "/datasets",
+      "access": "user",
+      "status": "implemented",
+      "response": "数据集版本列表及 SHA256"
+    },
+    {
+      "method": "GET",
+      "path": "/datasets/export",
+      "access": "admin",
+      "status": "implemented",
+      "request": "query: dataset_id,version?",
+      "response": "完整数据集 JSON 信封"
+    },
+    {
+      "method": "GET",
+      "path": "/scenarios/<scenario_id>",
+      "access": "user",
+      "status": "implemented",
+      "request": "query: dataset_id,version?",
+      "response": "完整调度输入快照和容量边界检查"
+    },
+    {
+      "method": "POST",
+      "path": "/reference/solve",
+      "access": "user",
+      "status": "implemented",
+      "request": "dataset_id,version?,scenario_id,overrides?",
+      "response": "200: baseline/reference + independent checks; 422: infeasible; no neural model"
+    },
+    {
+      "method": "POST",
+      "path": "/plans/evaluate",
+      "access": "user",
+      "status": "implemented",
+      "request": "dataset_id,version?,scenario_id,overrides?,energy_kwh:{unit_id:number}",
+      "response": "physical emissions, 31 constraints, violations, immutable input snapshot"
+    },
+    {
+      "method": "GET",
+      "path": "/evaluation/protocol",
+      "access": "user",
+      "status": "implemented",
+      "response": "frozen protocol and default split manifest"
+    },
+    {
+      "method": "POST",
+      "path": "/models/<model_id>/predict",
+      "access": "user",
+      "status": "implemented",
+      "request": "dataset_id,version?,scenario_id,overrides?",
+      "response": "raw neural plan with structured allocation decoder; no optimizer repair; independent constraints"
+    },
+    {
+      "method": "GET",
+      "path": "/runs",
+      "access": "user",
+      "status": "implemented",
+      "response": "latest 100 persistent runs visible to owner/admin"
+    },
+    {
+      "method": "GET",
+      "path": "/train-jobs",
+      "access": "admin",
+      "status": "implemented",
+      "response": "persistent training queue"
+    },
+    {
+      "method": "POST",
+      "path": "/runs/<run_id>/cancel",
+      "access": "owner_or_admin",
+      "status": "implemented",
+      "response": "cancel flag or cancelled queued task"
+    },
+    {
+      "method": "POST",
+      "path": "/train-jobs/<job_id>/cancel",
+      "access": "admin",
+      "status": "implemented",
+      "response": "cancel flag"
+    },
+    {
+      "method": "GET",
+      "path": "/train-jobs/<job_id>/log",
+      "access": "admin",
+      "status": "implemented",
+      "response": "last 20000 log characters"
+    },
+    {
+      "method": "GET",
+      "path": "/train-jobs/<job_id>/history",
+      "access": "admin",
+      "status": "implemented",
+      "response": "per-round training and validation metrics"
+    }
+  ],
+  "errors": {
+    "400": "字段或数据格式错误",
+    "401": "未登录",
+    "403": "无权限",
+    "404": "资源不存在",
+    "409": "数据或模型版本不兼容",
+    "422": "调度输入无法处理，包括已判定不可行",
+    "501": "当前阶段尚未实现",
+    "500": "任务或服务异常，不返回伪结果"
+  }
+}

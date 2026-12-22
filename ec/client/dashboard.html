@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>基于知识图谱的电碳核算系统</title>
+    <link rel="stylesheet" href="css/dashboard-tech.css?v=holo-command-6">
+</head>
+<body>
+    <!-- Inline Vector Icon Library -->
+    <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <symbol id="ic-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/>
+            <path d="M12 7v5l4.2 2.4M12 12l-4.2 2.4"/>
+            <circle cx="12" cy="7" r="1.4" fill="currentColor"/>
+            <circle cx="16.2" cy="14.4" r="1.4" fill="currentColor"/>
+            <circle cx="7.8" cy="14.4" r="1.4" fill="currentColor"/>
+        </symbol>
+        <symbol id="ic-entity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <path d="M8 13h4m-4 4h8"/>
+            <circle cx="15.5" cy="13" r="1.2" fill="currentColor"/>
+        </symbol>
+        <symbol id="ic-table" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"/>
+            <path d="M3 10h18M3 15h18M9 10v10M15 10v10"/>
+        </symbol>
+        <symbol id="ic-formula" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 4H6l6.5 8L6 20h12"/>
+            <circle cx="18.5" cy="12" r="1.8"/>
+        </symbol>
+        <symbol id="ic-graph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="5" r="2.6"/>
+            <circle cx="5" cy="18" r="2.6"/>
+            <circle cx="19" cy="18" r="2.6"/>
+            <circle cx="12" cy="13" r="2"/>
+            <path d="M12 7.6V11m-1.7 3.2-3.5 2.4m6.9-2.4 3.5 2.4M7.6 18h8.8"/>
+        </symbol>
+        <symbol id="ic-dispatch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </symbol>
+        <symbol id="ic-factor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M3 12h18"/>
+            <path d="M12 3a13.5 13.5 0 0 1 0 18 13.5 13.5 0 0 1 0-18"/>
+        </symbol>
+        <symbol id="ic-forecast" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 20V4m0 16h18"/>
+            <path d="M7 15l4-5 3.5 2.5L20 6"/>
+            <polyline points="16 6 20 6 20 10"/>
+        </symbol>
+        <symbol id="ic-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 18h16"/>
+            <path d="M6 14l4-6 4 4 4-7"/>
+            <circle cx="10" cy="8" r="1.4" fill="currentColor"/>
+            <circle cx="18" cy="5" r="1.4" fill="currentColor"/>
+        </symbol>
+        <symbol id="ic-portrait" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="3.6"/>
+            <path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>
+            <path d="M18.5 5.5 21 3m0 0h-2.5M21 3v2.5"/>
+        </symbol>
+        <symbol id="ic-loss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7l6 6 4-4 8 8"/>
+            <polyline points="16 17 21 17 21 12"/>
+        </symbol>
+        <symbol id="ic-calc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2.5" width="16" height="19" rx="2.5"/>
+            <line x1="8" y1="7" x2="16" y2="7"/>
+            <path d="M8 12h2m4 0h2M8 16h2m4 0h2"/>
+        </symbol>
+        <symbol id="ic-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="6" width="12" height="12" rx="2"/>
+            <rect x="10" y="10" width="4" height="4"/>
+            <path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4M18 9h4m-4 6h4"/>
+        </symbol>
+        <symbol id="ic-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="5.5" rx="8" ry="3"/>
+            <path d="M4 5.5v13a8 3 0 0 0 16 0v-13"/>
+            <path d="M4 12a8 3 0 0 0 16 0"/>
+        </symbol>
+        <symbol id="ic-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 22 7.5 12 13 2 7.5 12 2"/>
+            <polyline points="2 12.5 12 18 22 12.5"/>
+            <polyline points="2 17.5 12 23 22 17.5"/>
+        </symbol>
+        <symbol id="ic-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="13 6 19 12 13 18"/>
+        </symbol>
+        <symbol id="ic-theme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>
+        </symbol>
+        <symbol id="ic-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5l-8-3z"/>
+            <path d="M9 12l2 2 4-4"/>
+        </symbol>
+        <symbol id="ic-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="3.5"/>
+            <path d="M5 20a7 7 0 0 1 14 0"/>
+        </symbol>
+        <symbol id="ic-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+        </symbol>
+    </svg>
+
+    <!-- Ambient Cyber-Grid Backdrop -->
+    <div class="tech-backdrop" aria-hidden="true">
+        <div class="tech-grid"></div>
+        <div class="tech-orb orb-1"></div>
+        <div class="tech-orb orb-2"></div>
+        <div class="tech-orb orb-3"></div>
+        <canvas id="bg-energy-canvas"></canvas>
+    </div>
+
+    <!-- Floating Glass HUD Topbar -->
+    <header class="hud-header">
+        <div class="hud-header-inner">
+            <a class="brand-lockup" href="#top">
+                <span class="brand-emblem"><svg><use href="#ic-logo"/></svg></span>
+                <span class="brand-text">
+                    <span class="brand-title">电碳融合智算中枢</span>
+                    <span class="brand-sub">电碳知识图谱与智能决策平台</span>
+                </span>
+            </a>
+
+            <nav class="hud-nav" aria-label="快捷导航">
+                <a href="#core-engine" class="active">电碳知识图谱构建</a>
+                <a href="#analytics-matrix">电力预测与碳核算</a>
+                <a href="#pipeline">全链路视图</a>
+            </nav>
+
+            <div class="hud-controls">
+                <span class="hud-clock" id="hud-clock">--:--:--</span>
+                <span class="status-beacon" id="service-status" data-state="loading">
+                    <span class="beacon-dot"></span>
+                    <span id="service-status-text">引擎巡检中</span>
+                </span>
+                <button type="button" class="hud-btn" id="theme-toggle" title="切换极昼科技 / 深空全息主题">
+                    <svg><use href="#ic-theme"/></svg>
+                    <span id="theme-toggle-label">深空全息</span>
+                </button>
+                <a class="user-pill" href="profile.html" title="个人设置">
+                    <span class="user-avatar" id="user-avatar">管</span>
+                    <span id="username-display">账户</span>
+                </a>
+                <a class="hud-btn" href="user-management.html" data-admin-only hidden title="用户管理">
+                    <svg><use href="#ic-shield"/></svg>
+                    <span>管理</span>
+                </a>
+                <button type="button" class="hud-btn btn-danger" id="logout-button" title="退出登录">
+                    <svg><use href="#ic-logout"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Command Content -->
+    <main class="command-main" id="top">
+        <!-- Hero Stage: Split Command Intro + Live Interactive Electric-Carbon Topology -->
+        <section class="hero-stage">
+            <div class="hero-left">
+                <div class="hero-eyebrow">
+                    <span class="eyebrow-pulse"></span>
+                    <span>电碳知识图谱 · 智能决策中枢</span>
+                </div>
+                <h1 class="hero-headline">
+                    基于知识图谱的<br>
+                    <span class="gradient-text">电碳核算系统</span>
+                </h1>
+                <p class="hero-desc">
+                    贯通非结构化电碳文档抽取、表格异构图与公式依赖树建模，以双引擎知识图谱实时驱动 GAT-LSTM 低碳发电调度、时空碳排放因子核算及 KG-TCN 发电量预测。
+                </p>
+                <div class="hero-cta-row">
+                    <a class="cta-primary" href="entity-extract.html">
+                        <svg><use href="#ic-entity"/></svg>
+                        <span>启动文档知识抽取</span>
+                        <svg><use href="#ic-arrow"/></svg>
+                    </a>
+                    <a class="cta-secondary" href="kg-builder.html">
+                        <svg><use href="#ic-graph"/></svg>
+                        <span>进入综合图谱工作台</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Interactive Live Electric-Carbon Neural Knowledge Graph Canvas -->
+            <div class="hero-canvas-shell">
+                <div class="canvas-hud-top">
+                    <span class="canvas-badge">实时电碳知识网络</span>
+                    <span class="canvas-badge" id="canvas-node-stat">正在读取图谱统计</span>
+                </div>
+                <canvas id="kg-topology-canvas" aria-label="交互式电碳知识图谱拓扑可视化"></canvas>
+                <div class="canvas-tooltip" id="canvas-tooltip">
+                    <strong id="tooltip-title"></strong>
+                    <span id="tooltip-desc"></span>
+                </div>
+                <div class="canvas-legend">
+                    <div class="legend-pills">
+                        <span class="legend-pill"><i style="background:#38bdf8"></i>知识抽取</span>
+                        <span class="legend-pill"><i style="background:#818cf8"></i>融合图谱</span>
+                        <span class="legend-pill"><i style="background:#34d399"></i>低碳决策</span>
+                        <span class="legend-pill"><i style="background:#fbbf24"></i>预测核算</span>
+                    </div>
+                    <span class="canvas-hint">悬停查看 · 点击节点直达模块</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 1: Electric-Carbon Knowledge Graph Construction (2x2 Bento Grid) -->
+        <section class="bento-section" id="core-engine">
+            <div class="section-header">
+                <div>
+                    <div class="section-kicker">模块一 · 知识抽取与图谱融合</div>
+                    <h2>电碳知识图谱构建</h2>
+                </div>
+                <p class="section-desc">多模态文档实体、表格异构图、公式依赖树抽取与综合知识图谱融合构建</p>
+            </div>
+
+            <div class="bento-grid-core">
+                <a class="bento-card" href="entity-extract.html">
+                    <div class="card-top">
+                        <span class="card-icon-box"><svg><use href="#ic-entity"/></svg></span>
+                    </div>
+                    <div class="card-body">
+                        <h3>文档实体抽取</h3>
+                        <p>解析电碳规范与电厂运行文档，结合 spaCy 与大模型去噪识别实体，支持一键绑定配套业务 Excel 表并存入本地草稿库。</p>
+                    </div>
+                    <div class="card-footer">
+                        <div class="card-tags">
+                            <span class="card-tag">spaCy + Qwen2.5</span>
+                            <span class="card-tag">PDF / XLSX</span>
+                        </div>
+                        <span class="card-enter">进入 <svg><use href="#ic-arrow"/></svg></span>
+                    </div>
+                </a>
+
+                <a class="bento-card" href="kg-builder.html?type=table">
+                    <div class="card-top">
+                        <span class="card-icon-box"><svg><use href="#ic-table"/></svg></span>
+                    </div>
+                    <div class="card-body">
+                        <h3>表格关系抽取</h3>
+                        <p>面向电碳排放因子与电厂参数表格，融合本地 BGE 向量、RPCL-K-means 与字符级异构文档图 R-GCN 抽取高精三元组。</p>
+                    </div>
+                    <div class="card-footer">
+                        <div class="card-tags">
+                            <span class="card-tag">BGE-ONNX</span>
+                            <span class="card-tag">异构图 R-GCN</span>
+                        </div>
+                        <span class="card-enter">进入 <svg><use href="#ic-arrow"/></svg></span>
+                    </div>
+                </a>
+
+                <a class="bento-card tone-indigo" href="kg-builder.html?type=formula">
+                    <div class="card-top">
+                        <span class="card-icon-box"><svg><use href="#ic-formula"/></svg></span>
+                    </div>
+                    <div class="card-body">
+                        <h3>公式关系抽取</h3>
+                        <p>自动定位碳排放计算公式树与变量释义，提取正向驱动、分母反向抑制等算术依赖，并支持 Qwen2.5-VL 扫描件视觉兜底。</p>
+                    </div>
+                    <div class="card-footer">
+                        <div class="card-tags">
+                            <span class="card-tag">公式依赖树</span>
+                            <span class="card-tag">Qwen2.5-VL</span>
+                        </div>
+                        <span class="card-enter">进入 <svg><use href="#ic-arrow"/></svg></span>
+                    </div>
+                </a>
+
+                <a class="bento-card tone-indigo" href="kg-builder.html">
+                    <div class="card-top">
+                        <span class="card-icon-box"><svg><use href="#ic-graph"/></svg></span>
+                    </div>
+                    <div class="card-body">
+                        <h3>综合图谱构建</h3>
+                        <p>统一汇聚实体、表格与公式知识图谱，提供交互式力导向探索、路径高亮、节点/关系在线修订与统一发布状态监控。</p>
+                    </div>
+                    <div class="card-footer">
+                        <div class="card-tags">
+                            <span class="card-tag">SQLite + Neo4j</span>
+                            <span class="card-tag">全图融合</span>
+                        </div>
+                        <span class="card-enter">进入 <svg><use href="#ic-arrow"/></svg></span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- Section 2: Power Forecasting & Carbon Accounting (Zero-Gap 2+2+3 Bento Matrix) -->
+        <section class="bento-section" id="analytics-matrix">
+            <div class="section-header">
+                <div>
+                    <div class="section-kicker">模块二 · 低碳调度、预测与碳核算</div>
+                    <h2>电力预测与碳核算</h2>
+                </div>
+                <p class="section-desc">低碳调度优化、时空碳排放因子分析、知识图谱发电量预测、负荷画像与碳核算</p>
+            </div>
+
+            <div class="bento-grid-analytics">
+                <a class="bento-card span-3 tone-emerald" href="low-carbon-dispatch.html">
+                    <div class="card-top">
+                        <span class="card-icon-box"><svg><use href="#ic-dispatch"/></svg></span>
+                    </div>
+                    <div class="card-body">
+                        <h3>低碳发电调度优化</h3>
+                        <p>直连已发布的电碳知识图谱版本，基于 GAT-LSTM 联合求解多能源机组出力分配，输出减排效益与动态电网拓扑推演。</p>
+                    </div>
+                    <div class="card-footer">
+                        <div class="card-tags">
+                            <span class="card-tag">GAT-LSTM</span>
+                            <span class="card-tag">多能源调度</span>
+                        </div>
+                        <span class="card-enter">进入 <svg><use href="#ic-arrow"/></svg></span>
+                    </div>
+                </a>
+
+                <a class="bento-card span-3 tone-emerald" href="spatiotemporal-carbon-factor.html">
+                    <div class="card-top">
+                        <span class="card-icon-box"><svg><use href="#ic-factor"/></svg></span>
+                    </div>
+                    <div class="card-body">
+                        <h3>时空碳排放因子分析</h3>
+                        <p>基于统一图谱检索与时序数据，逐小时/逐日核算电厂本地直接碳排放因子及区域调入修正平均因子，全流程溯源可查。</p>
+                    </div>
+                    <div class="card-footer">
+                        <div class="card-tags">
+                            <span class="card-tag">时空核算</span>
+                            <span class="card-tag">调入修正</span>
+                        </div>
+                        <span class="card-enter">进入 <svg><use href="#ic-arrow"/></svg></span>
+                    </div>
+                </a>
+
+                <a class="bento-card span-3 tone-emerald" href="generation-forecast.html">
+                    <div class="card-top">
+                        <span class="card-icon-box"><svg><use href="#ic-forecast"/></svg></span>
+                    </div>
+                    <div class="card-body">
+                        <h3>知识图谱发电量预测</h3>
+                        <p>融合知识图谱先验关系与扩展时间卷积网络（KG-TCN），提供多时间步发电量预测、历史回测精度评估及关键影响因素归因分析。</p>
+                    </div>
+                    <div class="card-footer">
+                        <div class="card-tags">
+                            <span class="card-tag">图谱引导 TCN</span>
+                            <span class="card-tag">回测与归因</span>
+                        </div>
+                        <span class="card-enter">进入预测 <svg><use href="#ic-arrow"/></svg></span>
+                    </div>
+                </a>
+
+                <a class="bento-card span-3" href="electric-power-prediction.html">
+                    <div class="card-top">
+                        <span class="card-icon-box"><svg><use href="#ic-power"/></svg></span>
+                    </div>
+                    <div class="card-body">
+                        <h3>用电量 / 电碳预测</h3>
+                        <p>面向区域与行业负荷的用电量及电碳耦合指标预测平台，支持多维趋势曲线可视化与碳排强度演化分析。</p>
+                    </div>
+                    <div class="card-footer">
+                        <div class="card-tags">
+                            <span class="card-tag">负荷预测</span>
+                            <span class="card-tag">电碳趋势</span>
+                        </div>
+                        <span class="card-enter">进入预测 <svg><use href="#ic-arrow"/></svg></span>
+                    </div>
+                </a>
+
+                <a class="bento-card span-2 tone-indigo" href="electric-portrait-overview.html">
+                    <div class="card-top">
+                        <span class="card-icon-box"><svg><use href="#ic-portrait"/></svg></span>
+                    </div>
+                    <div class="card-body">
+                        <h3>用电画像</h3>
+                        <p>基于隐变量与动态贝叶斯网络的用电行为宏微观特征画像及多对象对比分析。</p>
+                    </div>
+                    <div class="card-footer">
+                        <div class="card-tags"><span class="card-tag">动态贝叶斯</span></div>
+                        <span class="card-enter">进入 <svg><use href="#ic-arrow"/></svg></span>
+                    </div>
+                </a>
+
+                <a class="bento-card span-2 tone-amber" href="loss-prediction-overview.html">
+                    <div class="card-top">
+                        <span class="card-icon-box"><svg><use href="#ic-loss"/></svg></span>
+                    </div>
+                    <div class="card-body">
+                        <h3>线损预测</h3>
+                        <p>融合电网拓扑结构与时序负荷特征的台区线损率预测及异常损耗预警。</p>
+                    </div>
+                    <div class="card-footer">
+                        <div class="card-tags"><span class="card-tag">结构+时序</span></div>
+                        <span class="card-enter">进入 <svg><use href="#ic-arrow"/></svg></span>
+                    </div>
+                </a>
+
+                <a class="bento-card span-2" href="carbon-tools.html?mode=accounting">
+                    <div class="card-top">
+                        <span class="card-icon-box"><svg><use href="#ic-calc"/></svg></span>
+                    </div>
+                    <div class="card-body">
+                        <h3>碳排放手工核算</h3>
+                        <p>标准化电碳排放手工计算工具箱，支持燃料热值、基准线排放因子与碳排快速核算。</p>
+                    </div>
+                    <div class="card-footer">
+                        <div class="card-tags"><span class="card-tag">标准核算</span></div>
+                        <span class="card-enter">进入 <svg><use href="#ic-arrow"/></svg></span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- Interactive 6-Stage Electric-Carbon Pipeline Ribbon (Bottom) -->
+        <section class="pipeline-panel" id="pipeline" aria-label="电碳知识全链路工作流">
+            <div class="pipeline-head">
+                <div class="pipeline-title">
+                    <span>端到端电碳知识驱动流水线</span>
+                    <span class="pipeline-title-tag">自动发布已启用</span>
+                </div>
+                <span class="pipeline-subtitle">实体/表格/公式抽取后自动发布至综合图谱，零手工切换直供调度与碳因子计算</span>
+            </div>
+            <div class="pipeline-track">
+                <a class="pipe-node" href="entity-extract.html">
+                    <span class="pipe-step-num">01</span>
+                    <strong>文档实体抽取</strong>
+                    <span>PDF / Excel 解析</span>
+                </a>
+                <a class="pipe-node" href="kg-builder.html?type=table">
+                    <span class="pipe-step-num">02</span>
+                    <strong>表格关系抽取</strong>
+                    <span>BGE + 异构图 R-GCN</span>
+                </a>
+                <a class="pipe-node" href="kg-builder.html?type=formula">
+                    <span class="pipe-step-num">03</span>
+                    <strong>公式关系抽取</strong>
+                    <span>公式树 + 视觉兜底</span>
+                </a>
+                <a class="pipe-node" href="kg-builder.html">
+                    <span class="pipe-step-num">04</span>
+                    <strong>综合图谱构建</strong>
+                    <span>融合编辑与自动发布</span>
+                </a>
+                <a class="pipe-node" href="low-carbon-dispatch.html">
+                    <span class="pipe-step-num">05</span>
+                    <strong>低碳发电调度</strong>
+                    <span>GAT-LSTM 多源优化</span>
+                </a>
+                <a class="pipe-node" href="spatiotemporal-carbon-factor.html">
+                    <span class="pipe-step-num">06</span>
+                    <strong>时空碳因子分析</strong>
+                    <span>直接与调入修正核算</span>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/runtime-config.js"></script>
+    <script src="js/app-config.js?v=20260529-api-origin"></script>
+    <script src="js/dashboard.js?v=bsns-1"></script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>主界面 · 方案C 深蓝侧栏工作台</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #07182E; --navy2: #0B2A4A;
+    --accent: #2D7FF9; --cyan: #38BDF8; --teal: #2DD4BF;
+    --ink: #0B2540; --muted: #5A7188; --bg: #EEF4FB;
+    --card: #fff; --border: #E1EBF5;
+    --text: #EAF2FB; --muted-dark: rgba(234,242,251,.6); --line: rgba(255,255,255,.12);
+  }
+  body { min-height: 100vh; font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  .layout { display: flex; min-height: 100vh; }
+
+  /* 侧栏 */
+  .sidebar {
+    width: 236px; flex: 0 0 236px; color: #fff; padding: 22px 16px;
+    display: flex; flex-direction: column; gap: 26px;
+    background:
+      radial-gradient(500px 300px at 0% 0%, rgba(45,127,249,.25) 0%, transparent 55%),
+      linear-gradient(180deg, var(--navy), var(--navy2));
+    border-right: 1px solid var(--line);
+  }
+  .sb-brand { display: flex; align-items: center; gap: 11px; padding: 0 6px; }
+  .sb-logo {
+    width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+    background: linear-gradient(135deg, #2D7FF9, #38BDF8); font-weight: 800; font-size: 19px;
+    box-shadow: 0 8px 22px rgba(45,127,249,.45);
+  }
+  .sb-name { font-size: 17px; font-weight: 800; }
+  .sb-group { font-size: 11px; letter-spacing: 1.6px; color: var(--muted-dark); margin: 0 10px 8px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 11px; padding: 12px 14px;
+    border-radius: 10px; font-size: 14px; color: rgba(255,255,255,.82);
+    cursor: pointer; margin-bottom: 4px; transition: background .18s ease, color .18s ease;
+  }
+  .nav-item .ni { font-size: 17px; }
+  .nav-item:hover { background: rgba(255,255,255,.08); color: #fff; }
+  .nav-item.active { background: rgba(45,127,249,.22); color: #fff; box-shadow: inset 3px 0 0 var(--accent); }
+  .sb-user {
+    margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 12px;
+    border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid var(--line);
+  }
+  .sb-avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #38BDF8, #2DD4BF); color: #05233f; font-weight: 700; }
+  .sb-user b { font-size: 13px; display: block; }
+  .sb-user small { font-size: 11px; color: var(--muted-dark); }
+
+  /* 主区 */
+  .content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 32px; background: #fff; border-bottom: 1px solid var(--border);
+  }
+  .tb-title { font-size: 18px; font-weight: 800; }
+  .top-right { display: flex; align-items: center; gap: 16px; }
+  .search { display: flex; align-items: center; gap: 8px; width: 240px; background: #F3F7FC; border: 1px solid var(--border); border-radius: 10px; padding: 9px 14px; color: var(--muted); font-size: 13px; }
+  .bell { position: relative; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 17px; background: #F3F7FC; border: 1px solid var(--border); }
+  .bell::after { content: ""; position: absolute; top: 10px; right: 11px; width: 7px; height: 7px; border-radius: 50%; background: #F87171; border: 1.5px solid #fff; }
+
+  .view { display: none; max-width: 1160px; width: 100%; margin: 0 auto; padding: 30px 32px 60px; }
+  .view.active { display: block; }
+
+  .hero {
+    padding: 26px 30px; border-radius: 16px; margin-bottom: 24px; color: #fff;
+    background: linear-gradient(120deg, #0B3E78, #0E5BB8 55%, #1572C9);
+    box-shadow: 0 16px 40px rgba(14,91,184,.22);
+  }
+  .hero h1 { font-size: 22px; font-weight: 800; }
+  .hero p { margin-top: 6px; font-size: 13px; color: rgba(255,255,255,.82); }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 30px; }
+  .kpi { display: flex; align-items: center; gap: 15px; padding: 18px 20px; border-radius: 14px; background: #fff; border: 1px solid var(--border); box-shadow: 0 4px 14px rgba(11,37,64,.05); }
+  .kpi .ico { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 21px; background: #EAF3FF; }
+  .kpi .num { font-size: 22px; font-weight: 800; line-height: 1; }
+  .kpi .num .up { font-size: 12px; color: #059669; font-weight: 700; margin-left: 6px; }
+  .kpi .label { margin-top: 5px; font-size: 12px; color: var(--muted); }
+
+  .sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .sec-title { font-size: 16px; font-weight: 800; }
+  .sec-more { font-size: 13px; color: var(--primary, #0E5BB8); cursor: pointer; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 16px; }
+  .card {
+    padding: 20px; border-radius: 15px; background: #fff; border: 1px solid var(--border);
+    box-shadow: 0 4px 14px rgba(11,37,64,.05); cursor: pointer;
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 16px 34px rgba(14,91,184,.14); }
+  .card .top { display: flex; align-items: center; justify-content: space-between; }
+  .card .ico { width: 50px; height: 50px; border-radius: 13px; display: grid; place-items: center; font-size: 23px; background: linear-gradient(135deg, #EAF3FF, #DCEBFF); }
+  .card .arrow { color: #B9C7D6; font-size: 15px; }
+  .card:hover .arrow { color: var(--accent); transform: translateX(3px); }
+  .card .arrow { transition: transform .18s ease, color .18s ease; }
+  .card h3 { font-size: 15px; font-weight: 700; margin-top: 14px; }
+  .card p { font-size: 12px; color: var(--muted); margin-top: 5px; }
+</style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sb-brand"><div class="sb-logo">电</div><div class="sb-name">电碳融合系统</div></div>
+      <nav>
+        <div class="sb-group">工作台</div>
+        <div class="nav-item active" data-view="home"><span class="ni">🏠</span>首页概览</div>
+        <div class="sb-group" style="margin-top:16px">功能导航</div>
+        <div class="nav-item" data-view="knowledge"><span class="ni">🕸️</span>电碳知识</div>
+        <div class="nav-item" data-view="accounting"><span class="ni">⚡</span>电碳排放核算</div>
+        <div class="nav-item" data-view="admin"><span class="ni">👥</span>系统管理</div>
+      </nav>
+      <div class="sb-user"><div class="sb-avatar">张</div><div><b>张老师</b><small>管理员</small></div></div>
+    </aside>
+
+    <div class="content">
+      <header class="topbar">
+        <div class="tb-title">首页概览</div>
+        <div class="top-right">
+          <div class="search">🔍 搜索功能模块</div>
+          <div class="bell">🔔</div>
+        </div>
+      </header>
+
+      <!-- 首页概览 -->
+      <section class="view active" id="view-home">
+        <div class="hero"><h1>欢迎回来，张老师</h1><p>今天是 2026-12-18 · 数据已同步至最新</p></div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="ico">📊</div><div><div class="num">1,284<span class="up">↑12%</span></div><div class="label">累计核算次数</div></div></div>
+          <div class="kpi"><div class="ico">🕸️</div><div><div class="num">56,032<span class="up">↑8%</span></div><div class="label">知识图谱节点</div></div></div>
+          <div class="kpi"><div class="ico">⚙️</div><div><div class="num">12</div><div class="label">调度任务运行中</div></div></div>
+          <div class="kpi"><div class="ico">🎯</div><div><div class="num">98.6<span class="up">%</span></div><div class="label">因子覆盖率</div></div></div>
+        </div>
+        <div class="sec-head"><div class="sec-title">快捷入口</div><span class="sec-more">查看全部 →</span></div>
+        <div class="grid">
+          <div class="card"><div class="top"><div class="ico">🕸️</div><span class="arrow">→</span></div><h3>图谱构建</h3><p>双模态融合 · 在线编辑</p></div>
+          <div class="card"><div class="top"><div class="ico">🌱</div><span class="arrow">→</span></div><h3>低碳调度</h3><p>多能源分配 · 排放评估</p></div>
+          <div class="card"><div class="top"><div class="ico">⚡</div><span class="arrow">→</span></div><h3>用电画像</h3><p>宏微观画像 · 对比</p></div>
+          <div class="card"><div class="top"><div class="ico">📉</div><span class="arrow">→</span></div><h3>线损预测</h3><p>结构时序 · 预警</p></div>
+        </div>
+      </section>
+
+      <!-- 电碳知识 -->
+      <section class="view" id="view-knowledge">
+        <div class="sec-head"><div class="sec-title">电碳知识</div><span class="sec-more">查看全部 →</span></div>
+        <div class="grid">
+          <div class="card"><div class="top"><div class="ico">📄</div><span class="arrow">→</span></div><h3>实体抽取</h3><p>文档解析 · 实体确认</p></div>
+          <div class="card"><div class="top"><div class="ico">📋</div><span class="arrow">→</span></div><h3>表格抽取</h3><p>表格关系 · 来源留证</p></div>
+          <div class="card"><div class="top"><div class="ico">🧮</div><span class="arrow">→</span></div><h3>公式抽取</h3><p>公式树 · 变量释义</p></div>
+          <div class="card"><div class="top"><div class="ico">🕸️</div><span class="arrow">→</span></div><h3>图谱构建</h3><p>双模态融合 · 在线编辑</p></div>
+          <div class="card"><div class="top"><div class="ico">🌱</div><span class="arrow">→</span></div><h3>低碳调度</h3><p>多能源分配 · 排放评估</p></div>
+          <div class="card"><div class="top"><div class="ico">🌐</div><span class="arrow">→</span></div><h3>时空因子</h3><p>时序核算 · 修正因子</p></div>
+        </div>
+      </section>
+
+      <!-- 电碳排放核算 -->
+      <section class="view" id="view-accounting">
+        <div class="sec-head"><div class="sec-title">电碳排放核算</div><span class="sec-more">查看全部 →</span></div>
+        <div class="grid">
+          <div class="card"><div class="top"><div class="ico">⚡</div><span class="arrow">→</span></div><h3>用电画像</h3><p>宏微观画像 · 对比</p></div>
+          <div class="card"><div class="top"><div class="ico">📉</div><span class="arrow">→</span></div><h3>线损预测</h3><p>结构时序 · 预警</p></div>
+          <div class="card"><div class="top"><div class="ico">🔧</div><span class="arrow">→</span></div><h3>手工核算</h3><p>原始核算工具</p></div>
+          <div class="card"><div class="top"><div class="ico">📈</div><span class="arrow">→</span></div><h3>电碳预测</h3><p>用电 / 电碳 · 趋势</p></div>
+          <div class="card"><div class="top"><div class="ico">🔮</div><span class="arrow">→</span></div><h3>发电预测</h3><p>图引导 TCN · 归因</p></div>
+        </div>
+      </section>
+
+      <!-- 系统管理 -->
+      <section class="view" id="view-admin">
+        <div class="sec-head"><div class="sec-title">系统管理</div></div>
+        <div class="grid">
+          <div class="card"><div class="top"><div class="ico">👥</div><span class="arrow">→</span></div><h3>用户管理</h3><p>审批 · 角色 · 重置</p></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const items = document.querySelectorAll('.nav-item');
+    const views = document.querySelectorAll('.view');
+    items.forEach(item => {
+      item.addEventListener('click', () => {
+        items.forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        const target = 'view-' + item.dataset.view;
+        views.forEach(v => v.classList.toggle('active', v.id === target));
+        document.querySelector('.tb-title').textContent = item.textContent.trim();
+      });
+    });
+  </script>
+</body>
+</html>

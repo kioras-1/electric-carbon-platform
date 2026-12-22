@@ -1,0 +1,12 @@
+{
+  "version": "factor-training-completion-v1",
+  "reason": "functional framework first; validation has converged, do not turn this stage into exhaustive training accuracy optimization",
+  "criterion": "at least 15 completed epochs; last 10 completed epochs validation exact-set=1; no new validation-selected checkpoint for at least 10 epochs",
+  "selection": "maximum validation exact-set, then micro-F1, then minimum validation KL across all completed epochs",
+  "keep_decoder_from_selected_checkpoint": true,
+  "train_exact_100_required": false,
+  "test_used_to_decide_completion": false,
+  "original_epoch_cap": 100,
+  "data_or_split_changes": false,
+  "report": "record actual train/validation/test metrics and any missed entities; fixed functional queries must still pass"
+}

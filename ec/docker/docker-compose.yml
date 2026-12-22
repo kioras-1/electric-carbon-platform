@@ -1,0 +1,45 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.tuna.tsinghua.edu.cn/simple}
+        PIP_TRUSTED_HOST: ${PIP_TRUSTED_HOST:-pypi.tuna.tsinghua.edu.cn}
+    container_name: electric-carbon
+    expose:
+      - "18082"
+      - "13729"
+    environment:
+      EC_CONFIG_FILE: /app/electric_carbon/config/app-config.json
+      SERVER_PORT: 18082
+      CLIENT_PORT: 13729
+    volumes:
+      - ../config/app-config.json:/app/electric_carbon/config/app-config.json
+      - ../server/data:/app/electric_carbon/server/data
+      - ../server/uploads:/app/electric_carbon/server/uploads
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:18082/api/', timeout=5)"]
+      interval: 20s
+      timeout: 8s
+      retries: 5
+    restart: unless-stopped
+    stop_grace_period: 40s
+
+  web:
+    image: nginx:1.25-alpine
+    container_name: electric-carbon-web
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-80}:80"
+    environment:
+      SERVER_NAME: ${SERVER_NAME:-_}
+      APP_HOST: app
+      API_PORT: 18082
+      CLIENT_PORT: 13729
+      NGINX_ENVSUBST_FILTER: "^(SERVER_NAME|APP_HOST|API_PORT|CLIENT_PORT)$"
+    volumes:
+      - ./nginx/templates:/etc/nginx/templates:ro
+    restart: unless-stopped

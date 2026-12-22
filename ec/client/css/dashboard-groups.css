@@ -1,0 +1,2 @@
+/* A2: regroup existing entries; keep system_A1 presentation. */
+@media (min-width:1201px){.module-sections{grid-template-columns:repeat(3,minmax(280px,1fr))}}

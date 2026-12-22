@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>线损预测 - 总览</title>
+  <link rel="stylesheet" href="css/style.css?v=20260530-layout">
+  <script src="vendor/echarts-5.6.0.min.js"></script>
+  <style>
+    .lp-overview .stats-panel { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .lp-overview .stat-card { padding: 12px 14px; border-radius: 12px; box-shadow: 0 6px 16px rgba(15,61,74,0.08); }
+    .lp-overview .stat-icon { width: 32px; height: 32px; font-size: 16px; border-radius: 10px; }
+    .lp-overview .stat-info h3 { font-size: 18px; }
+    .lp-overview .stat-info p { font-size: 12px; margin-top: 2px; }
+  </style>
+</head>
+<body class="lp-overview">
+  <header class="header">
+    <div class="container">
+      <h1>线损预测 - 总览</h1>
+      <div class="header-actions">
+        <button class="back-btn" onclick="window.location.href='dashboard.html'">返回主页</button>
+        <button class="logout-btn" onclick="localStorage.removeItem('token');window.location.href='index.html'">退出登录</button>
+      </div>
+    </div>
+  </header>
+  <main class="main">
+    <div class="container">
+      <div class="action-bar" style="margin-bottom:12px;padding:12px 16px;">
+        <div class="action-left" style="display:flex;gap:8px;align-items:center;">
+          <select id="region" class="form-select" style="min-width:140px;height:32px;font-size:12px;">
+            <option value="all" selected>全区域</option>
+            <option value="north">北区</option>
+            <option value="south">南区</option>
+          </select>
+          <select id="timeRange" class="form-select" style="min-width:120px;height:32px;font-size:12px;">
+            <option value="7d">近7天</option>
+            <option value="30d" selected>近30天</option>
+            <option value="90d">近90天</option>
+          </select>
+          <div style="display:flex;gap:6px;margin-left:8px;">
+            <label><input type="radio" name="nodeType" value="station"/> 台区</label>
+            <label><input type="radio" name="nodeType" value="line"/> 配电线</label>
+            <label><input type="radio" name="nodeType" value="all" checked/> 全部</label>
+          </div>
+        </div>
+        <div class="action-right">
+          <button class="calculate-btn" style="padding:8px 12px;" onclick="refresh()">刷新</button>
+        </div>
+      </div>
+
+      <div class="stats-panel" aria-label="核心指标">
+        <div class="stat-card">
+          <div class="stat-icon">🏭</div>
+          <div class="stat-info">
+            <h3 id="m-station">-</h3>
+            <p>台区平均线损值</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🧵</div>
+          <div class="stat-info">
+            <h3 id="m-line">-</h3>
+            <p>配电线平均线损值</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-info">
+            <h3 id="m-acc">-</h3>
+            <p>整体预测准确率</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📊</div>
+          <div class="stat-info">
+            <h3 id="m-bias">-</h3>
+            <p>最大偏差率</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tools-container">
+        <div class="calculation-card" style="margin-bottom:12px;padding:16px;">
+          <h3>线损预测时序曲线</h3>
+          <div id="chart-loss" style="height:280px;"></div>
+        </div>
+        <div class="calculation-card" style="padding:16px;">
+          <h3>异常预警</h3>
+          <div id="warningCard" class="system-message"></div>
+          <div style="margin-top:8px;">
+            <button class="graph-btn" style="padding:6px 10px;font-size:12px;" onclick="window.location.href='loss-prediction-compare.html'">查看预警与对比</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+      <script src="js/runtime-config.js"></script>
+    <script src="js/app-config.js?v=20260529-api-origin"></script>
+<script src="js/loss-prediction.js"></script>
+  <script>
+    async function refresh() {
+      if (!LP.checkLogin()) return;
+      const region = document.getElementById('region').value;
+      const timeRange = document.getElementById('timeRange').value;
+      const nodeType = document.querySelector('input[name="nodeType"]:checked').value;
+      const data = await LP.overview(timeRange, region, nodeType);
+      document.getElementById('m-station').textContent = data.metrics.station_avg + ' kWh';
+      document.getElementById('m-line').textContent = data.metrics.line_avg + ' kWh';
+      document.getElementById('m-acc').textContent = Math.round(data.metrics.accuracy*100) + '%';
+      document.getElementById('m-bias').textContent = Math.round(data.metrics.max_bias*100) + '%';
+      document.getElementById('warningCard').textContent = `台区异常：${data.metrics.warning_station} 个 | 配电线异常：${data.metrics.warning_line} 个`;
+      const chart = echarts.init(document.getElementById('chart-loss'));
+      chart.setOption({
+        tooltip: { trigger:'axis' },
+        legend: { data:['预测值','实际值','异常阈值'] },
+        xAxis: { type:'category', data: data.series.times },
+        yAxis: { type:'value' },
+        series: [
+          { name:'预测值', type:'line', smooth:true, data:data.series.pred },
+          { name:'实际值', type:'line', smooth:true, data:data.series.actual },
+          { name:'异常阈值', type:'line', data:data.series.threshold, lineStyle:{ type:'dashed', color:'#f03939' } }
+        ]
+      });
+    }
+    document.addEventListener('DOMContentLoaded', refresh);
+  </script>
+</body>
+</html>
+

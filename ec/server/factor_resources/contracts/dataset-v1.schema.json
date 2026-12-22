@@ -1,0 +1,611 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "contract_version": {
+      "const": "1.0"
+    },
+    "dataset_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "boundary_id": {
+      "const": "simulation-generation-co2-v1"
+    },
+    "source_type": {
+      "const": "simulation"
+    },
+    "period_start": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "period_end": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "region",
+              "plant",
+              "unit",
+              "energy"
+            ]
+          },
+          "region_level": {
+            "enum": [
+              "city",
+              "district",
+              "external"
+            ]
+          },
+          "legacy_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind"
+        ]
+      }
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "source_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "relation": {
+            "enum": [
+              "BELONGS_TO",
+              "HAS_UNIT",
+              "USES_ENERGY",
+              "IMPORTS_FROM"
+            ]
+          },
+          "target_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "source_reference": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source_id",
+          "relation",
+          "target_id"
+        ]
+      }
+    },
+    "generation_records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "time_start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "time_end": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "source_type": {
+            "enum": [
+              "simulation"
+            ]
+          },
+          "boundary_id": {
+            "const": "simulation-generation-co2-v1"
+          },
+          "unit_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "generation_kwh": {
+            "type": "number",
+            "minimum": 0
+          },
+          "emission_mode": {
+            "enum": [
+              "record",
+              "fuel"
+            ]
+          },
+          "co2_kg": {
+            "type": "number",
+            "minimum": 0
+          },
+          "capacity_record_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "energy_unit": {
+            "const": "kWh"
+          },
+          "co2_unit": {
+            "const": "kgCO2"
+          }
+        },
+        "required": [
+          "record_id",
+          "time_start",
+          "time_end",
+          "source_id",
+          "source_type",
+          "boundary_id",
+          "unit_id",
+          "generation_kwh",
+          "emission_mode",
+          "capacity_record_id",
+          "energy_unit",
+          "co2_unit"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "emission_mode": {
+                  "const": "record"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "co2_kg"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "fuel_records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "time_start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "time_end": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "source_type": {
+            "enum": [
+              "simulation"
+            ]
+          },
+          "boundary_id": {
+            "const": "simulation-generation-co2-v1"
+          },
+          "unit_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "fuel_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "fuel_mass_kg": {
+            "type": "number",
+            "minimum": 0
+          },
+          "carbon_fraction": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "oxidation_fraction": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "mass_unit": {
+            "const": "kg"
+          }
+        },
+        "required": [
+          "record_id",
+          "time_start",
+          "time_end",
+          "source_id",
+          "source_type",
+          "boundary_id",
+          "unit_id",
+          "fuel_id",
+          "fuel_mass_kg",
+          "carbon_fraction",
+          "oxidation_fraction",
+          "mass_unit"
+        ]
+      }
+    },
+    "transfer_records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "time_start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "time_end": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "source_type": {
+            "enum": [
+              "simulation"
+            ]
+          },
+          "boundary_id": {
+            "const": "simulation-generation-co2-v1"
+          },
+          "source_region_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "target_region_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "energy_kwh": {
+            "type": "number",
+            "minimum": 0
+          },
+          "energy_unit": {
+            "const": "kWh"
+          }
+        },
+        "required": [
+          "record_id",
+          "time_start",
+          "time_end",
+          "source_id",
+          "source_type",
+          "boundary_id",
+          "source_region_id",
+          "target_region_id",
+          "energy_kwh",
+          "energy_unit"
+        ]
+      }
+    },
+    "external_factor_records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "time_start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "time_end": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "source_type": {
+            "enum": [
+              "simulation"
+            ]
+          },
+          "boundary_id": {
+            "const": "simulation-generation-co2-v1"
+          },
+          "region_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "direct_factor_kg_per_kwh": {
+            "type": "number",
+            "minimum": 0
+          },
+          "factor_unit": {
+            "const": "kgCO2/kWh"
+          }
+        },
+        "required": [
+          "record_id",
+          "time_start",
+          "time_end",
+          "source_id",
+          "source_type",
+          "boundary_id",
+          "region_id",
+          "direct_factor_kg_per_kwh",
+          "factor_unit"
+        ]
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "origin"
+        ]
+      }
+    },
+    "capacity_records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "time_start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "time_end": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "source_type": {
+            "enum": [
+              "simulation"
+            ]
+          },
+          "boundary_id": {
+            "const": "simulation-generation-co2-v1"
+          },
+          "entity_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "entity_kind": {
+            "enum": [
+              "unit",
+              "plant"
+            ]
+          },
+          "min_energy_kwh": {
+            "type": "number",
+            "minimum": 0
+          },
+          "max_energy_kwh": {
+            "type": "number",
+            "minimum": 0
+          },
+          "energy_unit": {
+            "const": "kWh"
+          }
+        },
+        "required": [
+          "record_id",
+          "time_start",
+          "time_end",
+          "source_id",
+          "source_type",
+          "boundary_id",
+          "entity_id",
+          "entity_kind",
+          "min_energy_kwh",
+          "max_energy_kwh",
+          "energy_unit"
+        ]
+      }
+    },
+    "scenarios": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "label": {
+            "type": "string"
+          },
+          "time_start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "time_end": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "time_start",
+          "time_end",
+          "description"
+        ]
+      }
+    },
+    "generation_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "generator_version": {
+          "type": "string"
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "rules_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_snapshot_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "generator_code_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "generator_version",
+        "seed",
+        "rules_sha256",
+        "source_snapshot_sha256",
+        "generator_code_sha256"
+      ]
+    }
+  },
+  "required": [
+    "contract_version",
+    "dataset_id",
+    "version",
+    "boundary_id",
+    "source_type",
+    "period_start",
+    "period_end",
+    "entities",
+    "relations",
+    "generation_records",
+    "fuel_records",
+    "transfer_records",
+    "external_factor_records",
+    "sources",
+    "capacity_records",
+    "scenarios",
+    "generation_metadata"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:carbon-factor:dataset:1.0",
+  "title": "第二阶段知识图谱与关联时序数据契约",
+  "x-semantic-rules": [
+    "unique IDs; all entity/source references must exist",
+    "declared 3 local regions, 3 plants, 12 units, 1 external supply and 168 hours must be covered",
+    "hour records at +08:00, no overlaps or duplicates; source records cannot be silently missing",
+    "fuel emission mode requires matching fuel records; record mode must not add fuel CO2 again",
+    "flow direction must agree with IMPORTS_FROM graph relation",
+    "CO2e incompatible with declared CO2 boundary",
+    "keep original A2/patent-1 datasets immutable; explicit legacy mappings",
+    "no business dataset is created at stage 1"
+  ],
+  "x-revision": 2,
+  "x-revision-note": "首份业务数据冻结前补充能力参照、时段情景、生成出处和显式单位；第一阶段没有既存业务数据被覆盖。"
+}

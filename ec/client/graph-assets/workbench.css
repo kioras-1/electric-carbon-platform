@@ -1,0 +1,55 @@
+/* Interaction/layout revision only; retain B2's existing page colours and header. */
+[hidden]{display:none!important}
+.workspace{grid-template-columns:minmax(250px,300px) minmax(0,1fr)!important;align-items:start!important}
+.workspace>.inputs,.workspace>.query-panel{position:static}
+.workspace>.computation,.workspace>.process-panel{min-width:0}
+.workspace>.result-dock{grid-column:1/-1}
+.graph-stage{position:relative;overflow:auto!important;max-height:760px;border:1px solid #dbe9ed;background:#f8fbfc!important}
+.graph-stage>#dispatchGraph,.graph-stage>#knowledgeGraph{height:var(--kg-height,1050px)!important;min-width:820px;width:100%;display:block;max-height:none}
+.graph-stage:has(.formula-node)>#knowledgeGraph{height:430px!important}
+.graph-label{font-size:14px!important;font-weight:600}
+.graph-node,.kg-node[role=button]{cursor:pointer;outline:none}
+.graph-node>.kg-caption,.kg-node>.kg-caption{font-size:13px!important;fill:#183c4c!important;pointer-events:auto}
+.graph-node>.kg-value,.kg-node>.kg-value{font-size:11px!important;fill:#385d70!important;pointer-events:none}
+.graph-node.selected .kg-texture,.kg-node.selected .kg-texture,.graph-node:focus-visible .kg-texture,.kg-node:focus-visible .kg-texture{filter:drop-shadow(0 0 5px #227bafaa)}
+.graph-node:hover .kg-caption,.kg-node:hover .kg-caption,.graph-node.selected .kg-caption,.kg-node.selected .kg-caption{font-weight:700}
+.graph-edge,.kg-edge{stroke:#b2c7d1;stroke-width:1.6;fill:none}
+.kg-node .kg-role{font-size:10px;fill:#5d7380;pointer-events:none}
+.kg-node[data-role=missing] .kg-role{fill:#c32e32;font-weight:700}
+.energy-key{display:flex;gap:15px;flex-wrap:wrap;margin:9px 0 14px;font-size:12px;color:#3b5969}
+.energy-key span{display:inline-flex;align-items:center;gap:5px}.energy-key i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.graph-note{color:#607d8d;font-size:11px;margin:8px 0}
+.result-dock{padding:22px!important;background:white;border:1px solid #d7e7ec;border-radius:14px;margin-top:0}
+.result-dock .panel-heading,.result-dock .panel-title{margin-bottom:16px}.result-dock h2{font-size:18px;margin:0}
+.result-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.result-overview .primary-metric,.result-overview .factor-card{margin:0;min-height:126px}
+.result-overview .result-metrics{display:contents}.result-overview .result-metrics>div{border:1px solid #dcebef;background:#f5fafb;border-radius:10px;padding:18px}
+.result-overview .result-metrics span{font-size:12px}.result-overview .result-metrics strong{font-size:29px;display:block;margin-top:12px}
+.result-dock .primary-metric strong,.result-dock .factor-card strong{font-size:34px}
+.result-dock .comparison-bars{max-width:850px}.result-dock #energyMix{gap:10px}.result-dock .mix-tag{font-size:12px;padding:6px 10px}
+.result-dock .factor-result-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.result-dock .factor-result-grid>.energy-summary{grid-column:1/-1;grid-template-columns:repeat(4,1fr)}
+.result-dock .detail-toggle{border-top:1px solid #e0eaee;margin-top:18px;padding-top:12px}
+.result-dock summary{cursor:pointer;font-size:13px;color:#25647e}.result-dock .detail-toggle[open]>summary{margin-bottom:14px}
+.result-dock .full{width:auto;min-width:240px}.result-dock .history{margin-top:20px}
+.result-dock .result-status{color:#698391;font-size:12px;margin:0 0 14px}
+.ingest-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #c4dfe9;background:#f0f8fc;border-radius:8px;padding:11px 15px;margin:12px 0;font-size:12px;color:#235f76}
+.ingest-banner .ingest-route{display:flex;align-items:center;gap:14px}.ingest-stream{display:inline-flex;gap:5px;min-width:36px}.ingest-stream i{width:6px;height:6px;border-radius:50%;background:#168ba9;animation:kgIngest 1.1s infinite}.ingest-stream i:nth-child(2){animation-delay:.18s}.ingest-stream i:nth-child(3){animation-delay:.36s}
+.ingest-banner[data-terminal=true] .ingest-stream i{animation:none;background:#2e8970}.ingest-banner[data-error=true]{border-color:#e3b8b8;color:#a53b3b;background:#fff6f5}.ingest-banner[data-error=true] .ingest-stream i{background:#c54848;animation:none}
+.graph-stage[data-ingesting=true]::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 30%,#249ac51a 50%,transparent 70%);background-size:200% 100%;animation:kgSweep 1.4s linear infinite}
+.graph-stage[data-ingesting=true] .kg-texture{animation:kgDataPulse 1.1s ease-in-out infinite}
+@keyframes kgIngest{0%,100%{opacity:.25;transform:translateX(-3px)}50%{opacity:1;transform:translateX(4px)}}
+@keyframes kgSweep{from{background-position:180% 0}to{background-position:-50% 0}}
+@keyframes kgDataPulse{50%{filter:drop-shadow(0 0 5px #199cb077)}}
+@media(max-width:950px){.workspace{grid-template-columns:1fr!important}.workspace>.inputs,.workspace>.query-panel{position:static}.result-overview{grid-template-columns:1fr}.result-dock .factor-result-grid{grid-template-columns:1fr}.result-dock .factor-result-grid>.energy-summary{grid-column:1;grid-template-columns:1fr 1fr}.ingest-banner{align-items:flex-start;flex-direction:column}.graph-stage{max-height:620px}}
+@media(prefers-reduced-motion:reduce){.ingest-stream i,.graph-stage[data-ingesting=true]::after,.graph-stage[data-ingesting=true] .kg-texture{animation:none!important}}
+#dispatchGraph,#knowledgeGraph{height:var(--kg-display-height,var(--kg-height,1050px))!important}#knowledge-graph,#detailed-knowledge-graph{height:800px!important;min-width:900px}.graph-container:has(#knowledge-graph),.graph-container:has(#detailed-knowledge-graph){overflow:auto!important;max-height:750px}
+
+.picture-node{cursor:pointer}.picture-node>.kg-caption{font-size:13px;pointer-events:auto}.picture-node>.kg-value{font-size:11px;fill:#385d70}.picture-node.selected .kg-texture,.picture-node:hover .kg-texture{filter:drop-shadow(0 0 4px #248aa366)}
+
+.ingest-packets{display:inline-flex;align-items:center;gap:12px;padding-right:20px;min-width:175px}.ingest-packets i{display:block;width:35px;height:35px;background-image:url('/graph-assets/power-nodes.png');background-size:400% 200%;background-position:0 0;animation:kgPacket 1.5s ease-in-out infinite}.ingest-packets i:nth-child(2){background-position:66.6667% 100%;animation-delay:.2s}.ingest-packets i:nth-child(3){background-position:100% 100%;animation-delay:.4s}.ingest-packets b{font-size:24px;color:#217fa4}.ingest-banner[data-terminal=true] .ingest-packets i{animation:none}.result-dock>.secondary{margin-top:18px}.result-dock{scroll-margin-top:16px}
+@keyframes kgPacket{0%{opacity:.25;transform:translateX(-8px) scale(.9)}55%{opacity:1;transform:translateX(8px) scale(1.06)}100%{opacity:.25;transform:translateX(16px) scale(.9)}}
+@media(prefers-reduced-motion:reduce){.ingest-packets i{animation:none!important}}
+
+@media(max-width:950px){.ingest-banner .ingest-route{flex-wrap:wrap;gap:8px}.ingest-packets{gap:6px;min-width:145px;padding-right:4px}}
+#entitySummary,#entityInfo{display:none!important}.kg-energy-explanation{display:flex;flex-direction:column;gap:4px;padding:9px 0 12px;color:#375e70;font-size:12px}.kg-energy-explanation span{font-size:11px;color:#6d8591}.result-overview .generation-first{border:2px solid #78bac9;background:#edf9fa}.result-overview .generation-first strong{font-size:46px!important}.metric-explanation{font-size:12px;color:#4c6d7d;line-height:1.8;margin:12px 0 0}.metric-formula{font-size:11px;color:#6c828e;line-height:1.7;margin:8px 0 0}#kgNodeDialog{width:min(760px,94vw);max-height:85vh;overflow:auto;margin:auto;padding:24px;border:1px solid #b9d7e2;border-radius:12px;background:#fff;color:#173c4d;box-shadow:0 18px 70px #12334630}#kgNodeDialog::backdrop{background:#12334666}.kg-dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:16px}.kg-dialog-heading h2{font-size:20px;margin:0}.kg-node-description{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.9}.kg-node-context{font-size:11px;color:#728995;overflow-wrap:anywhere}.kg-node-metrics{padding:14px;border-radius:8px;background:#f0f8fa;font-size:14px;line-height:1.9;overflow-wrap:anywhere}#kgNodeBody pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto}#kgNodeBody a{display:block;margin:10px 0}#kgNodeBody button{margin:6px 8px 6px 0}@media(max-width:700px){#kgNodeDialog{padding:18px}.result-overview .generation-first strong{font-size:36px!important}}

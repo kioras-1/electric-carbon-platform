@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>知识图谱构建</title>
+    <link rel="stylesheet" href="vendor/katex-0.19.0/katex.min.css">
+    <link rel="stylesheet" href="css/kg-builder.css?v=20261217-bw-ui">
+    <script defer src="js/runtime-config.js"></script>
+    <script defer src="js/app-config.js"></script>
+    <script defer src="vendor/g6-5.1.1.min.js"></script>
+    <script defer src="vendor/katex-0.19.0/katex.min.js"></script>
+    <script defer src="js/kg-g6.js?v=20261217-full-merge"></script>
+    <script defer src="js/patent-viewer.js?v=20261217-full-merge"></script>
+    <script defer src="/js/kg-automatic.js?v=20261217-bw-ui"></script><script defer src="js/kg-builder.js?v=20261217-bw-ui"></script>
+    <script defer src="js/kg-business.js?v=20261217-bw-ui"></script>
+    <script defer src="js/kg-publications.js?v=auto-20261217"></script>
+    <script defer src="js/kg-workflow.js?v=c2-stage10"></script>
+</head>
+<body>
+    <header class="kg-header">
+        <div>
+            <a class="kg-back" href="dashboard.html">← 返回工作台</a>
+            <h1 id="builder-heading">知识图谱构建</h1>
+        </div>
+        <div class="kg-actions">
+            <button id="reset-button" class="button" type="button" disabled>重置</button>
+            <button id="export-button" class="button" type="button" disabled>导出 KG JSON</button>
+            <button class="button primary" form="build-form" type="submit" id="build-button" disabled>开始构建</button>
+        </div>
+    </header>
+    <main>
+        <ol class="pipeline" aria-label="构建流程">
+            <li data-stage="pdf" data-index="0"><span class="step-dot" aria-hidden="true">0</span>输入文档</li>
+            <li data-stage="text" data-index="1"><span class="step-dot" aria-hidden="true">1</span>普通实体关系三元组</li>
+            <li data-stage="table" data-index="2"><span class="step-dot" aria-hidden="true">2</span>表格型三元组</li>
+            <li data-stage="formula" data-index="3"><span class="step-dot" aria-hidden="true">3</span>公式型三元组</li>
+            <li data-stage="graph" data-index="4"><span class="step-dot" aria-hidden="true">4</span><span id="graph-stage-label">合并图谱</span></li>
+        </ol>
+        <div class="build-progress">
+            <p id="build-status" class="build-status" aria-live="polite">选择文件后自动构建。</p>
+            <div id="playback-controls" class="playback-controls" aria-label="构建播放控制" hidden>
+                <button class="button" id="pause-playback" type="button" aria-pressed="false">暂停播放</button>
+                <button class="button" id="step-playback" type="button">下一条</button>
+                <button class="button" id="skip-playback" type="button">跳到结果</button>
+            </div>
+        </div>
+        <section id="patent-method" class="panel patent-method" aria-labelledby="patent-method-heading" hidden>
+            <div class="panel-header">
+                <h2 id="patent-method-heading">专利核心思路</h2>
+                <button class="button" type="button" id="view-method-evidence" hidden>查看抽取依据</button>
+            </div>
+            <p id="patent-title" class="muted"></p>
+            <ol id="patent-steps" class="patent-steps"></ol>
+        </section>
+        <section id="complete-kpi-bar" class="complete-kpi-bar" aria-label="图谱草稿统计概览" hidden>
+            <div class="kpi-card blue"><span class="kpi-label">图谱草稿节点</span><strong id="kpi-nodes">0</strong></div>
+            <div class="kpi-card purple"><span class="kpi-label">表格型关系</span><strong id="kpi-table-edges">0</strong></div>
+            <div class="kpi-card amber"><span class="kpi-label">公式型关系</span><strong id="kpi-formula-edges">0</strong></div>
+            <div class="kpi-card green"><span class="kpi-label">关联文档</span><strong id="kpi-source-doc" class="kpi-doc">—</strong></div>
+        </section>
+        <div class="workspace">
+            <section class="panel document-panel" aria-labelledby="document-heading">
+                <div class="panel-header"><h2 id="document-heading">输入文档</h2><span id="document-count"></span></div>
+                <form id="build-form">
+                    <label class="extraction-mode" for="extraction-mode" hidden>
+                        <span>抽取模式</span>
+                        <select id="extraction-mode" name="mode">
+                            <option value="hybrid" selected>模型辅助</option>
+                        </select>
+                    </label>
+                    <div id="neo4j-dataset-picker" class="neo4j-dataset-picker" hidden>
+                        <div class="neo4j-picker-head">
+                            <label for="neo4j-dataset-select">选择 本地草稿库 实体数据集</label>
+                            <div class="neo4j-picker-actions">
+                                <button type="button" class="button small" id="copy-neo4j-cypher" title="复制当前数据集的 本地草稿库 图谱查询语句" disabled>复制 Cypher</button>
+                                <button type="button" class="button small" id="refresh-neo4j-datasets">刷新</button>
+                                <button type="button" class="button small danger-outline" id="delete-neo4j-dataset" disabled>删除</button>
+                            </div>
+                        </div>
+                        <select id="neo4j-dataset-select">
+                            <option value="">正在读取 本地草稿库 数据集…</option>
+                        </select>
+                        <p id="neo4j-dataset-meta" class="muted"></p>
+                    </div>
+                    <label class="drop-area" id="drop-area" for="source-file">
+                        <span class="upload-mark" aria-hidden="true">↑</span>
+                        <strong id="filename">选择文件或拖放到此处</strong>
+                        <span>PDF、文本、CSV、Office 文档和图片</span>
+                        <small>单次上传一个文件，最大 15 MB</small>
+                        <input type="file" id="source-file" name="file" tabindex="0">
+                    </label>
+                </form>
+                <div class="document-progress" id="document-progress" hidden>
+                    <div class="document-progress-heading">
+                        <span id="document-progress-label"></span>
+                        <span id="document-progress-detail"></span>
+                    </div>
+                    <progress id="document-progress-bar" aria-label="文档读取与三元组抽取进度"></progress>
+                </div>
+                <div id="extraction-mode-result" class="extraction-badges" aria-live="polite" hidden></div>
+                <div id="next-step-bar" class="next-step-bar" hidden></div>
+                <div id="document-actions" class="document-actions" hidden>
+                    <button class="button" type="button" id="view-pdf">查看 PDF</button>
+                </div>
+                <section class="relation-examples" aria-labelledby="relation-examples-heading">
+                    <h3 id="relation-examples-heading">关系展示</h3>
+                    <p id="relation-examples-placeholder" class="muted">构建完成后显示关系示例。</p>
+                    <ul id="relation-examples" class="relation-examples-list"></ul>
+                </section>
+                <ul id="warnings" class="warning-list" hidden></ul>
+            </section>
+            <section class="panel extraction-panel" aria-labelledby="extraction-heading">
+                <div class="panel-header"><h2 id="extraction-heading">三元组抽取</h2><span id="extraction-count"></span></div>
+                <div id="evidence" class="evidence" aria-live="polite" hidden></div>
+                <details class="stage-card text" open id="text-card">
+                    <summary><span>普通实体关系</span><span class="stage-count" id="text-count">待处理</span></summary>
+                    <div id="text-triples" class="stage-results"></div>
+                </details>
+                <details class="stage-card table" id="table-card">
+                    <summary><span>表格型关系</span><span class="stage-count" id="table-count">待处理</span></summary>
+                    <div id="table-triples" class="stage-results"></div>
+                </details>
+                <details class="stage-card formula" id="formula-card">
+                    <summary><span>公式型关系</span><span class="stage-count" id="formula-count">待处理</span></summary>
+                    <div id="formula-triples" class="stage-results"></div>
+                </details>
+            </section>
+            <section class="panel graph-panel" aria-labelledby="graph-heading">
+                <div class="panel-header"><h2 id="graph-heading">电碳知识图谱</h2><span id="graph-count">0 个节点 · 0 条关系</span></div>
+                <div class="graph-toolbar">
+                    <label class="search"><span class="visually-hidden">搜索节点或关系</span><input id="graph-search" type="search" placeholder="搜索节点或关系" disabled></label>
+                    <label id="graph-filter-field"><span class="visually-hidden">关系类型</span>
+                        <select id="graph-filter" disabled>
+                            <option value="">全部关系</option>
+                            <option value="text">普通关系</option>
+                            <option value="table">表格关系</option>
+                            <option value="formula">公式关系</option>
+                        </select>
+                    </label>
+                    <label class="layout-select-field"><span class="visually-hidden">布局方式</span>
+                        <select id="graph-layout" title="切换图谱布局" disabled>
+                            <option value="force" selected>力导向布局</option>
+                            <option value="dagre">层次分层</option>
+                            <option value="radial">径向辐射</option>
+                        </select>
+                    </label>
+                    <div class="graph-tools">
+                        <button class="button tool-pill" type="button" id="toggle-path-finder" title="选定两个实体节点，高亮最短跨模态传导路径并查看沿途公式与表格依据" aria-pressed="false" disabled>路径查询</button>
+                        <button class="button tool-pill" type="button" id="toggle-values" title="展开或折叠数值叶子节点（双击实体节点也可单独展开）" aria-pressed="false" disabled>展开数值</button>
+                        <button class="button tool-pill" type="button" id="toggle-edge-labels" title="全局显示或隐藏连线文字（悬停时始终显示）" aria-pressed="false" disabled>边文字</button>
+                        <button class="button tool-pill" type="button" id="toggle-graph-theme" title="切换浅色/深色大屏画布" aria-pressed="false">深色大屏</button>
+                        <button class="button tool-icon" type="button" id="zoom-in-graph" title="放大画布" aria-label="放大画布" disabled>＋</button>
+                        <button class="button tool-icon" type="button" id="zoom-out-graph" title="缩小画布" aria-label="缩小画布" disabled>－</button>
+                        <button class="button" type="button" id="fit-graph" disabled>适应画布</button>
+                        <button class="button" type="button" id="export-graph-png" disabled>保存 PNG</button>
+                        <button class="button" type="button" id="fullscreen-graph" disabled>全屏</button>
+                    </div>
+                </div>
+                <section id="path-explorer" class="path-explorer" aria-label="跨模态传导路径探索" hidden>
+                    <div class="path-explorer-bar">
+                        <label class="path-field">
+                            <span>起点实体</span>
+                            <select id="path-source-select"><option value="">选择起点…</option></select>
+                        </label>
+                        <button type="button" class="button tool-icon" id="path-swap-btn" title="交换起点与终点" aria-label="交换起点与终点">⇄</button>
+                        <label class="path-field">
+                            <span>终点实体</span>
+                            <select id="path-target-select"><option value="">选择终点…</option></select>
+                        </label>
+                        <div class="path-actions">
+                            <button type="button" class="button primary small" id="path-run-btn">查找路径</button>
+                            <button type="button" class="button small" id="path-pick-btn" aria-pressed="false" title="开启后直接在下方画布依次点击两个节点">点图选点</button>
+                            <button type="button" class="button small" id="path-demo-btn" title="自动挑选图谱中最具代表性的跨模态/多跳传导路径">示例路径</button>
+                            <button type="button" class="button small" id="path-clear-btn">清除</button>
+                            <button type="button" class="button tool-icon" id="path-close-btn" title="收起路径查询面板" aria-label="收起路径查询面板">✕</button>
+                        </div>
+                    </div>
+                    <div id="path-summary" class="path-summary" aria-live="polite"></div>
+                    <div id="path-tabs" class="path-tabs" hidden></div>
+                    <ol id="path-steps" class="path-steps" hidden></ol>
+                </section>
+                <div class="graph-canvas">
+                    <div id="graph-highlight-banner" class="graph-highlight-banner" hidden role="status" aria-live="polite">
+                        <span class="ghb-dot" aria-hidden="true"></span>
+                        <span id="graph-highlight-text" class="ghb-text"></span>
+                        <div class="ghb-actions">
+                            <button type="button" class="ghb-btn" id="graph-highlight-fit" title="恢复全图视野以对比周边灰化节点">全图视野</button>
+                            <button type="button" class="ghb-btn ghb-exit" id="graph-highlight-exit" title="退出公式树高亮（Esc）">退出高亮</button>
+                        </div>
+                    </div>
+                    <div id="graph-view" aria-label="支持缩放、选点和力导向拖拽的知识图谱"></div>
+                    <p id="graph-placeholder" class="graph-placeholder">抽取出的关系将在这里逐条加入图谱。</p>
+                </div>
+                <div class="graph-footer">
+                    <ul class="legend interactive-legend" id="node-legend" aria-label="节点类型图例（点击可显隐）">
+                        <li class="entity" data-node-filter="entity" role="button" tabindex="0" aria-pressed="true" title="点击显隐实体节点">实体</li>
+                        <li class="value" data-node-filter="value" role="button" tabindex="0" aria-pressed="true" title="点击显隐数值节点">数值</li>
+                    </ul>
+                    <ul class="legend interactive-legend" id="edge-legend" aria-label="关系类型图例（点击可显隐）">
+                        <li class="text" data-edge-filter="text" role="button" tabindex="0" aria-pressed="true" title="点击显隐普通关系">普通</li>
+                        <li class="table" data-edge-filter="table" role="button" tabindex="0" aria-pressed="true" title="点击显隐表格关系">表格</li>
+                        <li class="formula" data-edge-filter="formula" role="button" tabindex="0" aria-pressed="true" title="点击显隐公式关系">公式</li>
+                    </ul>
+                    <span id="graph-note"></span>
+                </div>
+            </section>
+        </div>
+        <section id="method-evidence" class="panel method-evidence" aria-labelledby="method-evidence-heading" hidden>
+            <div class="panel-header">
+                <h2 id="method-evidence-heading" tabindex="-1"></h2>
+                <label class="method-choice"><span class="visually-hidden">切换抽取依据</span><select id="method-evidence-select"></select></label>
+            </div>
+            <div id="method-evidence-content"></div>
+        </section>
+        <footer class="patent-references" aria-labelledby="patent-references-heading">
+            <h2 id="patent-references-heading">参考专利</h2>
+            <ul>
+                <li class="patent-reference-title">《一种电力碳排放计算公式中的实体关系抽取方法》</li>
+                <li class="patent-reference-title">《一种基于实体增强的表格型电碳文档关系抽取方法》</li>
+            </ul>
+        </footer>
+    </main>
+</body>
+</html>

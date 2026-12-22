@@ -1,0 +1,983 @@
+{
+  "version": "reviewed-identity-v1",
+  "purpose": "identity and topology supplements only, never numerical operands",
+  "origin": "ec/server/factor_resources/data/datasets/factor-demo-v1-v1.json",
+  "origin_sha256": "7b8e4f3ea7975383bf090ce38c2ab8454cfa7656c60afa49a3397a1c4b5cae42",
+  "entries": [
+    {
+      "namespace": "dispatch_v1",
+      "external_dataset_id": "sim-20261208-a593452dac84",
+      "external_version": 1,
+      "external_id": "region-01",
+      "name": "仿真示范区域",
+      "kind": "region",
+      "canonical_id": null,
+      "disposition": "scope_alias_only",
+      "evidence": "factor legacy source digest + same source dataset + id/name/parent/energy identity",
+      "scope_alias_id": "dispatch-all-plants",
+      "note": "保留旧调度区域身份，仅以完整厂/机组集合建立范围视图；不宣称与城市是同一地理实体"
+    },
+    {
+      "namespace": "dispatch_v1",
+      "external_dataset_id": "sim-20261208-a593452dac84",
+      "external_version": 1,
+      "external_id": "plant-01",
+      "name": "仿真综合电厂1",
+      "kind": "plant",
+      "canonical_id": "kg-plant-01",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor legacy source digest + same source dataset + id/name/parent/energy identity",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "dispatch_v1",
+      "external_dataset_id": "sim-20261208-a593452dac84",
+      "external_version": 1,
+      "external_id": "plant-02",
+      "name": "仿真综合电厂2",
+      "kind": "plant",
+      "canonical_id": "kg-plant-02",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor legacy source digest + same source dataset + id/name/parent/energy identity",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "dispatch_v1",
+      "external_dataset_id": "sim-20261208-a593452dac84",
+      "external_version": 1,
+      "external_id": "plant-03",
+      "name": "仿真综合电厂3",
+      "kind": "plant",
+      "canonical_id": "kg-plant-03",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor legacy source digest + same source dataset + id/name/parent/energy identity",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "dispatch_v1",
+      "external_dataset_id": "sim-20261208-a593452dac84",
+      "external_version": 1,
+      "external_id": "unit-01-thermal",
+      "name": "1厂火电机组",
+      "kind": "unit",
+      "canonical_id": "kg-unit-01-thermal",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor legacy source digest + same source dataset + id/name/parent/energy identity",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "dispatch_v1",
+      "external_dataset_id": "sim-20261208-a593452dac84",
+      "external_version": 1,
+      "external_id": "unit-01-hydro",
+      "name": "1厂水电机组",
+      "kind": "unit",
+      "canonical_id": "kg-unit-01-hydro",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor legacy source digest + same source dataset + id/name/parent/energy identity",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "dispatch_v1",
+      "external_dataset_id": "sim-20261208-a593452dac84",
+      "external_version": 1,
+      "external_id": "unit-01-wind",
+      "name": "1厂风电机组",
+      "kind": "unit",
+      "canonical_id": "kg-unit-01-wind",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor legacy source digest + same source dataset + id/name/parent/energy identity",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "dispatch_v1",
+      "external_dataset_id": "sim-20261208-a593452dac84",
+      "external_version": 1,
+      "external_id": "unit-01-solar",
+      "name": "1厂光伏机组",
+      "kind": "unit",
+      "canonical_id": "kg-unit-01-solar",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor legacy source digest + same source dataset + id/name/parent/energy identity",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "dispatch_v1",
+      "external_dataset_id": "sim-20261208-a593452dac84",
+      "external_version": 1,
+      "external_id": "unit-02-thermal",
+      "name": "2厂火电机组",
+      "kind": "unit",
+      "canonical_id": "kg-unit-02-thermal",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor legacy source digest + same source dataset + id/name/parent/energy identity",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "dispatch_v1",
+      "external_dataset_id": "sim-20261208-a593452dac84",
+      "external_version": 1,
+      "external_id": "unit-02-hydro",
+      "name": "2厂水电机组",
+      "kind": "unit",
+      "canonical_id": "kg-unit-02-hydro",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor legacy source digest + same source dataset + id/name/parent/energy identity",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "dispatch_v1",
+      "external_dataset_id": "sim-20261208-a593452dac84",
+      "external_version": 1,
+      "external_id": "unit-02-wind",
+      "name": "2厂风电机组",
+      "kind": "unit",
+      "canonical_id": "kg-unit-02-wind",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor legacy source digest + same source dataset + id/name/parent/energy identity",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "dispatch_v1",
+      "external_dataset_id": "sim-20261208-a593452dac84",
+      "external_version": 1,
+      "external_id": "unit-02-solar",
+      "name": "2厂光伏机组",
+      "kind": "unit",
+      "canonical_id": "kg-unit-02-solar",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor legacy source digest + same source dataset + id/name/parent/energy identity",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "dispatch_v1",
+      "external_dataset_id": "sim-20261208-a593452dac84",
+      "external_version": 1,
+      "external_id": "unit-03-thermal",
+      "name": "3厂火电机组",
+      "kind": "unit",
+      "canonical_id": "kg-unit-03-thermal",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor legacy source digest + same source dataset + id/name/parent/energy identity",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "dispatch_v1",
+      "external_dataset_id": "sim-20261208-a593452dac84",
+      "external_version": 1,
+      "external_id": "unit-03-hydro",
+      "name": "3厂水电机组",
+      "kind": "unit",
+      "canonical_id": "kg-unit-03-hydro",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor legacy source digest + same source dataset + id/name/parent/energy identity",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "dispatch_v1",
+      "external_dataset_id": "sim-20261208-a593452dac84",
+      "external_version": 1,
+      "external_id": "unit-03-wind",
+      "name": "3厂风电机组",
+      "kind": "unit",
+      "canonical_id": "kg-unit-03-wind",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor legacy source digest + same source dataset + id/name/parent/energy identity",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "dispatch_v1",
+      "external_dataset_id": "sim-20261208-a593452dac84",
+      "external_version": 1,
+      "external_id": "unit-03-solar",
+      "name": "3厂光伏机组",
+      "kind": "unit",
+      "canonical_id": "kg-unit-03-solar",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor legacy source digest + same source dataset + id/name/parent/energy identity",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "dispatch_v1",
+      "external_dataset_id": "sim-20261208-a593452dac84",
+      "external_version": 1,
+      "external_id": "thermal",
+      "name": "火电",
+      "kind": "energy",
+      "canonical_id": "kg-thermal",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor legacy source digest + same source dataset + id/name/parent/energy identity",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "dispatch_v1",
+      "external_dataset_id": "sim-20261208-a593452dac84",
+      "external_version": 1,
+      "external_id": "hydro",
+      "name": "水电",
+      "kind": "energy",
+      "canonical_id": "kg-hydro",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor legacy source digest + same source dataset + id/name/parent/energy identity",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "dispatch_v1",
+      "external_dataset_id": "sim-20261208-a593452dac84",
+      "external_version": 1,
+      "external_id": "wind",
+      "name": "风电",
+      "kind": "energy",
+      "canonical_id": "kg-wind",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor legacy source digest + same source dataset + id/name/parent/energy identity",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "dispatch_v1",
+      "external_dataset_id": "sim-20261208-a593452dac84",
+      "external_version": 1,
+      "external_id": "solar",
+      "name": "光伏",
+      "kind": "energy",
+      "canonical_id": "kg-solar",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor legacy source digest + same source dataset + id/name/parent/energy identity",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "factor_v1",
+      "external_dataset_id": "factor-demo-v1",
+      "external_version": 1,
+      "external_id": "region-01",
+      "name": "仿真城市",
+      "kind": "region",
+      "canonical_id": "kg-city-01",
+      "disposition": "factor_scope_preserved",
+      "evidence": "factor dataset entity + source snapshot + declared region_level",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "factor_v1",
+      "external_dataset_id": "factor-demo-v1",
+      "external_version": 1,
+      "external_id": "area-a",
+      "name": "仿真区域A",
+      "kind": "region",
+      "canonical_id": "kg-area-a",
+      "disposition": "factor_scope_preserved",
+      "evidence": "factor dataset entity + source snapshot + declared region_level",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "factor_v1",
+      "external_dataset_id": "factor-demo-v1",
+      "external_version": 1,
+      "external_id": "area-b",
+      "name": "仿真区域B",
+      "kind": "region",
+      "canonical_id": "kg-area-b",
+      "disposition": "factor_scope_preserved",
+      "evidence": "factor dataset entity + source snapshot + declared region_level",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "factor_v1",
+      "external_dataset_id": "factor-demo-v1",
+      "external_version": 1,
+      "external_id": "area-c",
+      "name": "仿真区域C",
+      "kind": "region",
+      "canonical_id": "kg-area-c",
+      "disposition": "factor_scope_preserved",
+      "evidence": "factor dataset entity + source snapshot + declared region_level",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "factor_v1",
+      "external_dataset_id": "factor-demo-v1",
+      "external_version": 1,
+      "external_id": "external-d",
+      "name": "仿真外部供电区域D",
+      "kind": "region",
+      "canonical_id": "kg-external-d",
+      "disposition": "factor_scope_preserved",
+      "evidence": "factor dataset entity + source snapshot + declared region_level",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "factor_v1",
+      "external_dataset_id": "factor-demo-v1",
+      "external_version": 1,
+      "external_id": "plant-01",
+      "name": "仿真综合电厂1",
+      "kind": "plant",
+      "canonical_id": "kg-plant-01",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor dataset entity + source snapshot + declared region_level",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "factor_v1",
+      "external_dataset_id": "factor-demo-v1",
+      "external_version": 1,
+      "external_id": "plant-02",
+      "name": "仿真综合电厂2",
+      "kind": "plant",
+      "canonical_id": "kg-plant-02",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor dataset entity + source snapshot + declared region_level",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "factor_v1",
+      "external_dataset_id": "factor-demo-v1",
+      "external_version": 1,
+      "external_id": "plant-03",
+      "name": "仿真综合电厂3",
+      "kind": "plant",
+      "canonical_id": "kg-plant-03",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor dataset entity + source snapshot + declared region_level",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "factor_v1",
+      "external_dataset_id": "factor-demo-v1",
+      "external_version": 1,
+      "external_id": "unit-01-thermal",
+      "name": "1厂火电机组",
+      "kind": "unit",
+      "canonical_id": "kg-unit-01-thermal",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor dataset entity + source snapshot + declared region_level",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "factor_v1",
+      "external_dataset_id": "factor-demo-v1",
+      "external_version": 1,
+      "external_id": "unit-01-hydro",
+      "name": "1厂水电机组",
+      "kind": "unit",
+      "canonical_id": "kg-unit-01-hydro",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor dataset entity + source snapshot + declared region_level",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "factor_v1",
+      "external_dataset_id": "factor-demo-v1",
+      "external_version": 1,
+      "external_id": "unit-01-wind",
+      "name": "1厂风电机组",
+      "kind": "unit",
+      "canonical_id": "kg-unit-01-wind",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor dataset entity + source snapshot + declared region_level",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "factor_v1",
+      "external_dataset_id": "factor-demo-v1",
+      "external_version": 1,
+      "external_id": "unit-01-solar",
+      "name": "1厂光伏机组",
+      "kind": "unit",
+      "canonical_id": "kg-unit-01-solar",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor dataset entity + source snapshot + declared region_level",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "factor_v1",
+      "external_dataset_id": "factor-demo-v1",
+      "external_version": 1,
+      "external_id": "unit-02-thermal",
+      "name": "2厂火电机组",
+      "kind": "unit",
+      "canonical_id": "kg-unit-02-thermal",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor dataset entity + source snapshot + declared region_level",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "factor_v1",
+      "external_dataset_id": "factor-demo-v1",
+      "external_version": 1,
+      "external_id": "unit-02-hydro",
+      "name": "2厂水电机组",
+      "kind": "unit",
+      "canonical_id": "kg-unit-02-hydro",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor dataset entity + source snapshot + declared region_level",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "factor_v1",
+      "external_dataset_id": "factor-demo-v1",
+      "external_version": 1,
+      "external_id": "unit-02-wind",
+      "name": "2厂风电机组",
+      "kind": "unit",
+      "canonical_id": "kg-unit-02-wind",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor dataset entity + source snapshot + declared region_level",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "factor_v1",
+      "external_dataset_id": "factor-demo-v1",
+      "external_version": 1,
+      "external_id": "unit-02-solar",
+      "name": "2厂光伏机组",
+      "kind": "unit",
+      "canonical_id": "kg-unit-02-solar",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor dataset entity + source snapshot + declared region_level",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "factor_v1",
+      "external_dataset_id": "factor-demo-v1",
+      "external_version": 1,
+      "external_id": "unit-03-thermal",
+      "name": "3厂火电机组",
+      "kind": "unit",
+      "canonical_id": "kg-unit-03-thermal",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor dataset entity + source snapshot + declared region_level",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "factor_v1",
+      "external_dataset_id": "factor-demo-v1",
+      "external_version": 1,
+      "external_id": "unit-03-hydro",
+      "name": "3厂水电机组",
+      "kind": "unit",
+      "canonical_id": "kg-unit-03-hydro",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor dataset entity + source snapshot + declared region_level",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "factor_v1",
+      "external_dataset_id": "factor-demo-v1",
+      "external_version": 1,
+      "external_id": "unit-03-wind",
+      "name": "3厂风电机组",
+      "kind": "unit",
+      "canonical_id": "kg-unit-03-wind",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor dataset entity + source snapshot + declared region_level",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "factor_v1",
+      "external_dataset_id": "factor-demo-v1",
+      "external_version": 1,
+      "external_id": "unit-03-solar",
+      "name": "3厂光伏机组",
+      "kind": "unit",
+      "canonical_id": "kg-unit-03-solar",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor dataset entity + source snapshot + declared region_level",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "factor_v1",
+      "external_dataset_id": "factor-demo-v1",
+      "external_version": 1,
+      "external_id": "thermal",
+      "name": "火电",
+      "kind": "energy",
+      "canonical_id": "kg-thermal",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor dataset entity + source snapshot + declared region_level",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "factor_v1",
+      "external_dataset_id": "factor-demo-v1",
+      "external_version": 1,
+      "external_id": "hydro",
+      "name": "水电",
+      "kind": "energy",
+      "canonical_id": "kg-hydro",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor dataset entity + source snapshot + declared region_level",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "factor_v1",
+      "external_dataset_id": "factor-demo-v1",
+      "external_version": 1,
+      "external_id": "wind",
+      "name": "风电",
+      "kind": "energy",
+      "canonical_id": "kg-wind",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor dataset entity + source snapshot + declared region_level",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    },
+    {
+      "namespace": "factor_v1",
+      "external_dataset_id": "factor-demo-v1",
+      "external_version": 1,
+      "external_id": "solar",
+      "name": "光伏",
+      "kind": "energy",
+      "canonical_id": "kg-solar",
+      "disposition": "identity_supported_by_lineage",
+      "evidence": "factor dataset entity + source snapshot + declared region_level",
+      "scope_alias_id": null,
+      "note": "设计对应，未注册到正式数据"
+    }
+  ],
+  "entities": [
+    {
+      "id": "kg-city-01",
+      "external_id": "region-01",
+      "name": "清源市",
+      "legacy_name": "仿真城市",
+      "kind": "region",
+      "region_level": "city"
+    },
+    {
+      "id": "kg-area-a",
+      "external_id": "area-a",
+      "name": "东部片区",
+      "legacy_name": "仿真区域A",
+      "kind": "region",
+      "region_level": "district"
+    },
+    {
+      "id": "kg-area-b",
+      "external_id": "area-b",
+      "name": "中部片区",
+      "legacy_name": "仿真区域B",
+      "kind": "region",
+      "region_level": "district"
+    },
+    {
+      "id": "kg-area-c",
+      "external_id": "area-c",
+      "name": "西部片区",
+      "legacy_name": "仿真区域C",
+      "kind": "region",
+      "region_level": "district"
+    },
+    {
+      "id": "kg-external-d",
+      "external_id": "external-d",
+      "name": "外部供电区",
+      "legacy_name": "仿真外部供电区域D",
+      "kind": "region",
+      "region_level": "external"
+    },
+    {
+      "id": "kg-plant-01",
+      "external_id": "plant-01",
+      "name": "清源东部综合电厂",
+      "legacy_name": "仿真综合电厂1",
+      "kind": "plant"
+    },
+    {
+      "id": "kg-plant-02",
+      "external_id": "plant-02",
+      "name": "清源中部综合电厂",
+      "legacy_name": "仿真综合电厂2",
+      "kind": "plant"
+    },
+    {
+      "id": "kg-plant-03",
+      "external_id": "plant-03",
+      "name": "清源西部综合电厂",
+      "legacy_name": "仿真综合电厂3",
+      "kind": "plant"
+    },
+    {
+      "id": "kg-unit-01-thermal",
+      "external_id": "unit-01-thermal",
+      "name": "1厂火电机组",
+      "legacy_name": "1厂火电机组",
+      "kind": "unit"
+    },
+    {
+      "id": "kg-unit-01-hydro",
+      "external_id": "unit-01-hydro",
+      "name": "1厂水电机组",
+      "legacy_name": "1厂水电机组",
+      "kind": "unit"
+    },
+    {
+      "id": "kg-unit-01-wind",
+      "external_id": "unit-01-wind",
+      "name": "1厂风电机组",
+      "legacy_name": "1厂风电机组",
+      "kind": "unit"
+    },
+    {
+      "id": "kg-unit-01-solar",
+      "external_id": "unit-01-solar",
+      "name": "1厂光伏机组",
+      "legacy_name": "1厂光伏机组",
+      "kind": "unit"
+    },
+    {
+      "id": "kg-unit-02-thermal",
+      "external_id": "unit-02-thermal",
+      "name": "2厂火电机组",
+      "legacy_name": "2厂火电机组",
+      "kind": "unit"
+    },
+    {
+      "id": "kg-unit-02-hydro",
+      "external_id": "unit-02-hydro",
+      "name": "2厂水电机组",
+      "legacy_name": "2厂水电机组",
+      "kind": "unit"
+    },
+    {
+      "id": "kg-unit-02-wind",
+      "external_id": "unit-02-wind",
+      "name": "2厂风电机组",
+      "legacy_name": "2厂风电机组",
+      "kind": "unit"
+    },
+    {
+      "id": "kg-unit-02-solar",
+      "external_id": "unit-02-solar",
+      "name": "2厂光伏机组",
+      "legacy_name": "2厂光伏机组",
+      "kind": "unit"
+    },
+    {
+      "id": "kg-unit-03-thermal",
+      "external_id": "unit-03-thermal",
+      "name": "3厂火电机组",
+      "legacy_name": "3厂火电机组",
+      "kind": "unit"
+    },
+    {
+      "id": "kg-unit-03-hydro",
+      "external_id": "unit-03-hydro",
+      "name": "3厂水电机组",
+      "legacy_name": "3厂水电机组",
+      "kind": "unit"
+    },
+    {
+      "id": "kg-unit-03-wind",
+      "external_id": "unit-03-wind",
+      "name": "3厂风电机组",
+      "legacy_name": "3厂风电机组",
+      "kind": "unit"
+    },
+    {
+      "id": "kg-unit-03-solar",
+      "external_id": "unit-03-solar",
+      "name": "3厂光伏机组",
+      "legacy_name": "3厂光伏机组",
+      "kind": "unit"
+    },
+    {
+      "id": "kg-thermal",
+      "external_id": "thermal",
+      "name": "火电",
+      "legacy_name": "火电",
+      "kind": "energy",
+      "energy_type": "thermal"
+    },
+    {
+      "id": "kg-hydro",
+      "external_id": "hydro",
+      "name": "水电",
+      "legacy_name": "水电",
+      "kind": "energy",
+      "energy_type": "hydro"
+    },
+    {
+      "id": "kg-wind",
+      "external_id": "wind",
+      "name": "风电",
+      "legacy_name": "风电",
+      "kind": "energy",
+      "energy_type": "wind"
+    },
+    {
+      "id": "kg-solar",
+      "external_id": "solar",
+      "name": "光伏",
+      "legacy_name": "光伏",
+      "kind": "energy",
+      "energy_type": "solar"
+    }
+  ],
+  "relations": [
+    {
+      "external_id": "rel-001",
+      "source_id": "kg-area-a",
+      "relation": "BELONGS_TO",
+      "target_id": "kg-city-01"
+    },
+    {
+      "external_id": "rel-002",
+      "source_id": "kg-area-b",
+      "relation": "BELONGS_TO",
+      "target_id": "kg-city-01"
+    },
+    {
+      "external_id": "rel-003",
+      "source_id": "kg-area-c",
+      "relation": "BELONGS_TO",
+      "target_id": "kg-city-01"
+    },
+    {
+      "external_id": "rel-004",
+      "source_id": "kg-plant-01",
+      "relation": "BELONGS_TO",
+      "target_id": "kg-area-a"
+    },
+    {
+      "external_id": "rel-005",
+      "source_id": "kg-plant-02",
+      "relation": "BELONGS_TO",
+      "target_id": "kg-area-b"
+    },
+    {
+      "external_id": "rel-006",
+      "source_id": "kg-plant-03",
+      "relation": "BELONGS_TO",
+      "target_id": "kg-area-c"
+    },
+    {
+      "external_id": "rel-007",
+      "source_id": "kg-plant-01",
+      "relation": "HAS_UNIT",
+      "target_id": "kg-unit-01-thermal"
+    },
+    {
+      "external_id": "rel-008",
+      "source_id": "kg-unit-01-thermal",
+      "relation": "USES_ENERGY",
+      "target_id": "kg-thermal"
+    },
+    {
+      "external_id": "rel-009",
+      "source_id": "kg-plant-01",
+      "relation": "HAS_UNIT",
+      "target_id": "kg-unit-01-hydro"
+    },
+    {
+      "external_id": "rel-010",
+      "source_id": "kg-unit-01-hydro",
+      "relation": "USES_ENERGY",
+      "target_id": "kg-hydro"
+    },
+    {
+      "external_id": "rel-011",
+      "source_id": "kg-plant-01",
+      "relation": "HAS_UNIT",
+      "target_id": "kg-unit-01-wind"
+    },
+    {
+      "external_id": "rel-012",
+      "source_id": "kg-unit-01-wind",
+      "relation": "USES_ENERGY",
+      "target_id": "kg-wind"
+    },
+    {
+      "external_id": "rel-013",
+      "source_id": "kg-plant-01",
+      "relation": "HAS_UNIT",
+      "target_id": "kg-unit-01-solar"
+    },
+    {
+      "external_id": "rel-014",
+      "source_id": "kg-unit-01-solar",
+      "relation": "USES_ENERGY",
+      "target_id": "kg-solar"
+    },
+    {
+      "external_id": "rel-015",
+      "source_id": "kg-plant-02",
+      "relation": "HAS_UNIT",
+      "target_id": "kg-unit-02-thermal"
+    },
+    {
+      "external_id": "rel-016",
+      "source_id": "kg-unit-02-thermal",
+      "relation": "USES_ENERGY",
+      "target_id": "kg-thermal"
+    },
+    {
+      "external_id": "rel-017",
+      "source_id": "kg-plant-02",
+      "relation": "HAS_UNIT",
+      "target_id": "kg-unit-02-hydro"
+    },
+    {
+      "external_id": "rel-018",
+      "source_id": "kg-unit-02-hydro",
+      "relation": "USES_ENERGY",
+      "target_id": "kg-hydro"
+    },
+    {
+      "external_id": "rel-019",
+      "source_id": "kg-plant-02",
+      "relation": "HAS_UNIT",
+      "target_id": "kg-unit-02-wind"
+    },
+    {
+      "external_id": "rel-020",
+      "source_id": "kg-unit-02-wind",
+      "relation": "USES_ENERGY",
+      "target_id": "kg-wind"
+    },
+    {
+      "external_id": "rel-021",
+      "source_id": "kg-plant-02",
+      "relation": "HAS_UNIT",
+      "target_id": "kg-unit-02-solar"
+    },
+    {
+      "external_id": "rel-022",
+      "source_id": "kg-unit-02-solar",
+      "relation": "USES_ENERGY",
+      "target_id": "kg-solar"
+    },
+    {
+      "external_id": "rel-023",
+      "source_id": "kg-plant-03",
+      "relation": "HAS_UNIT",
+      "target_id": "kg-unit-03-thermal"
+    },
+    {
+      "external_id": "rel-024",
+      "source_id": "kg-unit-03-thermal",
+      "relation": "USES_ENERGY",
+      "target_id": "kg-thermal"
+    },
+    {
+      "external_id": "rel-025",
+      "source_id": "kg-plant-03",
+      "relation": "HAS_UNIT",
+      "target_id": "kg-unit-03-hydro"
+    },
+    {
+      "external_id": "rel-026",
+      "source_id": "kg-unit-03-hydro",
+      "relation": "USES_ENERGY",
+      "target_id": "kg-hydro"
+    },
+    {
+      "external_id": "rel-027",
+      "source_id": "kg-plant-03",
+      "relation": "HAS_UNIT",
+      "target_id": "kg-unit-03-wind"
+    },
+    {
+      "external_id": "rel-028",
+      "source_id": "kg-unit-03-wind",
+      "relation": "USES_ENERGY",
+      "target_id": "kg-wind"
+    },
+    {
+      "external_id": "rel-029",
+      "source_id": "kg-plant-03",
+      "relation": "HAS_UNIT",
+      "target_id": "kg-unit-03-solar"
+    },
+    {
+      "external_id": "rel-030",
+      "source_id": "kg-unit-03-solar",
+      "relation": "USES_ENERGY",
+      "target_id": "kg-solar"
+    },
+    {
+      "external_id": "rel-031",
+      "source_id": "kg-area-a",
+      "relation": "IMPORTS_FROM",
+      "target_id": "kg-external-d"
+    },
+    {
+      "external_id": "rel-032",
+      "source_id": "kg-area-b",
+      "relation": "IMPORTS_FROM",
+      "target_id": "kg-external-d"
+    },
+    {
+      "external_id": "rel-033",
+      "source_id": "kg-area-c",
+      "relation": "IMPORTS_FROM",
+      "target_id": "kg-external-d"
+    },
+    {
+      "external_id": "rel-034",
+      "source_id": "kg-area-b",
+      "relation": "IMPORTS_FROM",
+      "target_id": "kg-area-a"
+    }
+  ],
+  "dispatch_scope": {
+    "external_id": "region-01",
+    "canonical_id": null,
+    "selector": "all 12 units in the 3 plants",
+    "target_scope": "kg-city-01",
+    "identity_merged": false
+  },
+  "scope_note": "dispatch region is a membership selector, never asserted identical to the geographic city",
+  "fuel": {
+    "external_id": "simulation-coal",
+    "id": "kg-fuel-simulation-coal",
+    "name": "场景用煤",
+    "unit_ids": [
+      "kg-unit-01-thermal",
+      "kg-unit-02-thermal",
+      "kg-unit-03-thermal"
+    ]
+  }
+}

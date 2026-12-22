@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>线损预测 - 样本与特征</title>
+  <link rel="stylesheet" href="css/style.css?v=20260530-layout">
+  <script src="vendor/echarts-5.6.0.min.js"></script>
+  <script src="vendor/d3.v7.min.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <h1>线损预测 - 样本与特征</h1>
+      <div class="header-actions">
+        <button class="back-btn" onclick="window.location.href='loss-prediction-overview.html'">返回总览</button>
+        <button class="logout-btn" onclick="localStorage.removeItem('token');window.location.href='index.html'">退出登录</button>
+      </div>
+    </div>
+  </header>
+  <main class="main">
+    <div class="container">
+      <div class="action-bar" style="margin-bottom:12px;padding:12px 16px;">
+        <div class="action-left" style="display:flex;gap:8px;align-items:center;">
+          <select id="nodeType" class="form-select" style="min-width:140px;height:32px;font-size:12px;">
+            <option value="station">台区</option>
+            <option value="line">配电线</option>
+          </select>
+          <select id="nodeId" class="form-select" style="min-width:140px;height:32px;font-size:12px;">
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+          </select>
+        </div>
+        <div class="action-right">
+          <button class="calculate-btn" style="padding:8px 12px;" onclick="refresh()">刷新</button>
+        </div>
+      </div>
+
+      <div class="tools-container">
+        <div class="calculation-card" style="margin-bottom:12px;padding:16px;">
+          <h3>样本生成可视化（metapath2vec 降维）</h3>
+          <div id="chart-embed" style="height:260px;"></div>
+          <div class="system-message" style="margin-top:8px;">说明：不同颜色代表不同类型样本（台区/配电线），展示嵌入表示在二维空间的分布与代表性。</div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="calculation-card" style="padding:16px;">
+            <h3>电网拓扑（局部）</h3>
+            <div id="topo" style="height:260px;background:#fff;border-radius:12px;"></div>
+          </div>
+          <div class="calculation-card" style="padding:16px;">
+            <h3>结构特征雷达图（R-GCN 映射业务属性）</h3>
+            <div id="chart-radar" style="height:260px;"></div>
+          </div>
+        </div>
+
+        <div class="calculation-card" style="margin-top:12px;padding:16px;">
+          <h3>时序特征影响热力图</h3>
+          <div id="chart-heat" style="height:280px;"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+      <script src="js/runtime-config.js"></script>
+    <script src="js/app-config.js?v=20260529-api-origin"></script>
+<script src="js/loss-prediction.js"></script>
+  <script>
+    async function refresh() {
+      if (!LP.checkLogin()) return;
+      const nodeType = document.getElementById('nodeType').value;
+      const nodeId = document.getElementById('nodeId').value;
+      const data = await LP.feature(nodeType, nodeId);
+
+      const embedChart = echarts.init(document.getElementById('chart-embed'));
+      embedChart.setOption({
+        tooltip: {},
+        xAxis: {}, yAxis: {},
+        series: [{ type:'scatter', data: data.embed.map(p=>[p.x,p.y]), itemStyle:{ color:'#0d9488' } }]
+      });
+
+      const topoDiv = document.getElementById('topo');
+      topoDiv.innerHTML='';
+      const w=topoDiv.clientWidth,h=topoDiv.clientHeight;
+      const svg=d3.select(topoDiv).append('svg').attr('width',w).attr('height',h);
+      const sim=d3.forceSimulation(data.topo.nodes).force('link',d3.forceLink(data.topo.edges).id(d=>d.id).distance(80)).force('charge',d3.forceManyBody().strength(-120)).force('center',d3.forceCenter(w/2,h/2));
+      const link=svg.append('g').selectAll('line').data(data.topo.edges).enter().append('line').attr('stroke','#999').attr('stroke-width',1.5);
+      const node=svg.append('g').selectAll('circle').data(data.topo.nodes).enter().append('circle').attr('r',d=>10+Math.round(d.loss*10)).attr('fill','#00d2ff').call(d3.drag().on('start',(e,d)=>{if(!e.active)sim.alphaTarget(0.3).restart();d.fx=d.x;d.fy=d.y;}).on('drag',(e,d)=>{d.fx=e.x;d.fy=e.y;}).on('end',(e,d)=>{if(!e.active)sim.alphaTarget(0);d.fx=null;d.fy=null;}));
+      const labels=svg.append('g').selectAll('text').data(data.topo.nodes).enter().append('text').text(d=>d.id).attr('font-size','12px');
+      node.on('mouseover',(e,d)=>{ labels.attr('fill','#333'); });
+      sim.on('tick',()=>{ link.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y); node.attr('cx',d=>d.x).attr('cy',d=>d.y); labels.attr('x',d=>d.x+10).attr('y',d=>d.y+4); });
+
+      const radarChart=echarts.init(document.getElementById('chart-radar'));
+      radarChart.setOption({ radar:{ indicator: data.radar.indicators.map(n=>({name:n,max:1})) }, series:[{ type:'radar', data:[{ value: data.radar.values }] }] });
+
+      const heatChart=echarts.init(document.getElementById('chart-heat'));
+      const heatData=[]; for(let i=0;i<data.heatAttrs.length;i++){ for(let j=0;j<data.heatTimes.length;j++){ heatData.push([i,j,data.heat[i][j]]); } }
+      heatChart.setOption({
+        tooltip:{},
+        xAxis:{ type:'category', data:data.heatTimes },
+        yAxis:{ type:'category', data:data.heatAttrs },
+        visualMap:{ min:0, max:1, orient:'horizontal', left:'center', bottom:0 },
+        series:[{ type:'heatmap', data: heatData }]
+      });
+    }
+    document.addEventListener('DOMContentLoaded', refresh);
+  </script>
+</body>
+</html>
+

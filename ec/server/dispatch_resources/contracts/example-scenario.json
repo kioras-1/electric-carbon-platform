@@ -1,0 +1,13 @@
+{
+  "contract_version":"1.0",
+  "example_only":true,
+  "note":"字段示例，非完整数据集，不能用于训练或完整场景导入",
+  "dataset_id":"sim-demo-v1",
+  "version":1,
+  "source_type":"simulation",
+  "generator_version":"planned-v1",
+  "seed":20261208,
+  "unit_example":{"id":"unit-thermal-01","name":"仿真火电机组01","plant_id":"plant-01","energy_type":"thermal","emission":{"model":"thermal_nonlinear","alpha":0.00001,"beta":0.6,"gamma":1.0,"delta":0.1,"epsilon":0.0001,"boundary":"simulation_comparable","parameter_source":"illustrative_simulation_only"}},
+  "scenario_example":{"scenario_id":"scene-001","region_id":"region-01","time_start":"2026-01-01T12:00:00+08:00","time_end":"2026-01-01T13:00:00+08:00","demand_kwh":800},
+  "unit_period_example":{"scenario_id":"scene-001","unit_id":"unit-thermal-01","min_energy_kwh":100,"max_energy_kwh":600}
+}

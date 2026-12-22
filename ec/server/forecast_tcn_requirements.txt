@@ -1,0 +1,7 @@
+# Optional local runtime for generation_patent_tcn.py. Install in a Python environment supported by PyTorch.
+# Set FORECAST_TORCH_PYTHON to a separate interpreter when the API's interpreter does not support PyTorch.
+# For a local installation, config/forecast-tcn.local.json can store python and a pythonpath array.
+numpy>=1.26,<2.3
+torch==2.8.0
+onnxruntime==1.23.2
+tokenizers>=0.19,<1

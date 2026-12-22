@@ -1,0 +1,19 @@
+{
+  "source": "system_A2/ec/server/dispatch_resources/default-simulation.json",
+  "source_file_sha256": "96cf5909b3fef88789256d1a13516677c7aeaaac52d78c600577c22a5977e800",
+  "source_canonical_sha256": "2b87553b4c75f3c80f9fb78d6250d298d98ebfd2a6c3d192f7812a69703a2e92",
+  "dataset_id": "sim-20261208-a593452dac84",
+  "version": 1,
+  "installed_readonly_database_matched": true,
+  "snapshot_sha256": "2e8c8089a1b185fd8f2187a7900d7dc3c4283ee81393aa008d5fbb0825076f99",
+  "excluded_fields": [
+    "units.emission (CO2e parameters)"
+  ],
+  "reused_fields": [
+    "entity IDs/names/types",
+    "plant and energy membership",
+    "hourly unit/plant capacity limits",
+    "scenario timestamps and types"
+  ],
+  "snapshot_scope": "read-only provenance for offline preparation; runtime requires only packaged resources and own database"
+}

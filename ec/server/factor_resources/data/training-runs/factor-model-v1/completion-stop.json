@@ -1,0 +1,10 @@
+{
+  "reason": "validation converged completion",
+  "process_ids": [
+    2780,
+    3620
+  ],
+  "last_completed_epoch": 59,
+  "selected_epoch": 37,
+  "partial_epoch_discarded": true
+}

@@ -1,0 +1,15 @@
+# Stage 5 additions are bundled offline in knowledge_graph/_deps for the current Python 3.11 Windows runtime.
+# On a clean environment install these alongside the existing C2 requirements.
+pdfplumber==0.11.9
+pdfminer.six==20251230
+pypdfium2==5.15.2
+reportlab==4.4.9
+python-docx
+openpyxl
+lxml
+numpy
+Pillow
+jsonschema==4.23.0
+# Optional raster OCR: Windows OCR WinRT packages; optional entity enhancement: spaCy + zh_core_web_sm.
+# Optional Neo4j projection sync: neo4j>=5.14
+neo4j>=5.14

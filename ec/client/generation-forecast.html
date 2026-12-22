@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>电碳预测</title>
+    <link rel="stylesheet" href="css/kg-builder.css?v=20261215-patent-wheel">
+    <link rel="stylesheet" href="css/generation-forecast.css?v=20261207-final-polish">
+    <script defer src="js/runtime-config.js"></script>
+    <script defer src="js/app-config.js"></script>
+    <script defer src="vendor/chart.umd.min.js"></script>
+    <script defer src="js/patent-viewer.js?v=20261215-patent-wheel"></script>
+    <script defer src="js/generation-forecast.js?v=20261207-fix-422"></script>
+</head>
+<body>
+    <header class="kg-header">
+        <div>
+            <a class="kg-back" href="dashboard.html">← 返回工作台</a>
+            <h1>电碳预测</h1>
+        </div>
+        <nav class="kg-actions" aria-label="预测页面操作">
+            <button class="button" id="reset-forecast" type="button" disabled>重置</button>
+            <button class="button" id="export-forecast" type="button" disabled>导出结果 CSV</button>
+        </nav>
+    </header>
+    <main>
+        <div class="forecast-layout">
+            <section class="panel forecast-input" aria-labelledby="forecast-input-heading">
+                <div class="panel-header"><h2 id="forecast-input-heading">预测输入</h2></div>
+                <form id="forecast-form">
+                    <label class="drop-area" for="history-file">
+                        <span class="upload-mark" aria-hidden="true">↑</span>
+                        <strong id="history-filename">选择历史数据 CSV</strong>
+                        <small>上传后自动读取列名</small>
+                        <input type="file" id="history-file" accept=".csv,text/csv">
+                    </label>
+                    <div class="forecast-fields">
+                        <label for="time-column">时间列
+                            <select id="time-column" disabled><option value="">自动识别</option></select>
+                        </label>
+                        <label for="target-columns">预测列
+                            <select id="target-columns" multiple size="5" required disabled></select>
+                        </label>
+                        <div class="forecast-horizon-field">
+                            <label for="forecast-horizon">预测时长</label>
+                            <div class="horizon-presets" id="horizon-presets" role="group" aria-label="常用预测时长">
+                                <button type="button" data-days="1">1 天</button>
+                                <button type="button" data-days="3">3 天</button>
+                                <button type="button" data-days="7" data-active="true">7 天</button>
+                                <button type="button" data-days="15">15 天</button>
+                                <button type="button" data-days="30">30 天</button>
+                            </div>
+                            <div class="horizon-custom">
+                                <span>自定义</span>
+                                <input id="forecast-horizon" type="number" min="1" max="720" value="168" required>
+                                <span id="horizon-readable" class="muted">步（约 7 天）</span>
+                            </div>
+                            <small id="horizon-hint" class="muted"></small>
+                        </div>
+                        <p class="muted">预测模型：知识图谱引导的扩展 TCN（专利方法）</p>
+                    </div>
+                    <details class="forecast-graph-input">
+                        <summary>时序图谱：从运行报告构建（专利步骤 1.1–1.3）</summary>
+                        <div class="forecast-fields">
+                            <button class="button" id="clear-forecast-graph" type="button" hidden>恢复内置关系</button>
+                            <label>运行报告（TXT / PDF）
+                                <input id="forecast-report-file" type="file" accept=".txt,.pdf,text/plain,application/pdf" disabled>
+                            </label>
+                            <label>已构建图谱 JSON
+                                <input id="forecast-graph-file" type="file" accept=".json,application/json" disabled>
+                            </label>
+                            <small id="report-hint" class="muted">请先在上方上传历史数据 CSV，这里才会变成可选。</small>
+                            <p id="forecast-report-status" class="muted" role="status" hidden></p>
+                        </div>
+                        <div class="forecast-fields" id="graph-mapping-fields" hidden>
+                            <label>图谱对应的 CSV 发电量列
+                                <select id="graph-generation-column"></select>
+                            </label>
+                            <label>图谱中的预测目标
+                                <select id="graph-target-node"><option value="">自动匹配</option></select>
+                            </label>
+                            <div id="graph-factor-table" class="forecast-table-wrap forecast-factor-table" hidden>
+                                <table>
+                                    <thead><tr><th scope="col">图谱因素</th><th scope="col">CSV 列</th><th scope="col">匹配状态</th></tr></thead>
+                                    <tbody id="graph-factor-rows"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <p class="forecast-status" id="graph-mapping-status" role="status"></p>
+                    </details>
+                    <button class="button primary forecast-submit" id="start-forecast" type="submit" disabled>开始预测</button>
+                </form>
+                <p id="forecast-status" class="forecast-status" role="status"></p>
+            </section>
+            <section class="panel forecast-result" aria-labelledby="forecast-heading">
+                <div class="panel-header">
+                    <div>
+                        <h2 id="forecast-heading">预测趋势</h2>
+                        <p id="result-meta" class="muted"></p>
+                        <div id="model-badges" class="model-badges" role="status" hidden></div>
+                    </div>
+                    <label id="result-picker" hidden>查看预测列 <select id="result-column"></select></label>
+                </div>
+                <div class="forecast-progress" id="forecast-progress" hidden aria-live="polite" data-collapsed="false">
+                    <div class="forecast-progress-head" id="forecast-progress-toggle" role="button" tabindex="0">
+                        <strong id="forecast-progress-title">正在运行发电量预测…</strong>
+                        <span class="muted" id="forecast-progress-meta">已用时 0.0s</span>
+                    </div>
+                    <div class="forecast-progress-track" id="forecast-progress-track" data-indeterminate="true">
+                        <div class="forecast-progress-fill" id="forecast-progress-fill"></div>
+                    </div>
+                    <ol class="forecast-stages" id="forecast-stages">
+                        <li data-stage="prepare" data-state="pending"><span class="stage-dot"></span><div><strong>数据预处理</strong><small></small></div><em class="stage-time"></em></li>
+                        <li data-stage="graph" data-state="pending"><span class="stage-dot"></span><div><strong>时序图谱对齐</strong><small></small></div><em class="stage-time"></em></li>
+                        <li data-stage="model" data-state="pending"><span class="stage-dot"></span><div><strong>专利图谱 TCN</strong><small></small></div><em class="stage-time"></em></li>
+                        <li data-stage="backtest" data-state="pending"><span class="stage-dot"></span><div><strong>回测与曲线生成</strong><small></small></div><em class="stage-time"></em></li>
+                    </ol>
+                </div>
+                <div class="forecast-stats" id="forecast-stats" hidden>
+                    <div><span>峰值</span><strong id="forecast-peak"></strong></div>
+                    <div><span>谷值</span><strong id="forecast-min"></strong></div>
+                    <div><span>平均值</span><strong id="forecast-average"></strong></div>
+                    <div id="forecast-total-card" hidden><span id="forecast-total-label"></span><strong id="forecast-total"></strong></div>
+                </div>
+                <div class="forecast-chart-range" id="forecast-chart-range" hidden>
+                    <div class="chart-window-group" id="chart-window-group" role="group" aria-label="历史显示范围">
+                        <button type="button" data-window="0">仅看预测</button>
+                        <button type="button" data-window="7" data-active="true">近 7 天</button>
+                        <button type="button" data-window="30">近 30 天</button>
+                        <button type="button" data-window="all">全部历史</button>
+                    </div>
+                    <div class="chart-range-actions">
+                        <label class="baseline-toggle" id="baseline-toggle-wrap" hidden>
+                            <input id="toggle-baseline-curve" type="checkbox"> 叠加周期基线对比
+                        </label>
+                        <button class="button chart-save-btn" id="save-forecast-chart" type="button">保存图表</button>
+                    </div>
+                </div>
+                <div class="forecast-plot">
+                    <canvas id="forecast-chart" role="img" aria-label="所选指标的历史数据与预测曲线" hidden></canvas>
+                    <p id="forecast-placeholder">上传 CSV 并选择预测列后开始预测。</p>
+                </div>
+                <section class="forecast-kg-card" id="forecast-kg-card" hidden aria-label="知识图谱引导关系图">
+                    <div class="forecast-kg-head">
+                        <div>
+                            <h3>知识图谱引导关系图</h3>
+                            <p class="muted" id="forecast-kg-caption"></p>
+                        </div>
+                        <div class="forecast-kg-legend">
+                            <span><i class="legend-dot legend-target"></i>预测目标</span>
+                            <span><i class="legend-dot legend-factor"></i>观测因素</span>
+                            <span><i class="legend-dot legend-context"></i>上下文实体</span>
+                        </div>
+                    </div>
+                    <div class="forecast-kg-stage">
+                        <svg id="forecast-kg-svg" viewBox="0 0 720 240" role="img" aria-label="参与本次预测的知识图谱实体与关系"></svg>
+                    </div>
+                </section>
+                <details id="forecast-point-detail" class="forecast-backtests" hidden>
+                    <summary>预测点依据</summary>
+                    <label class="forecast-point-time">预测时间 <select id="forecast-point-time"></select></label>
+                    <p id="forecast-point-summary" class="muted" role="status"></p>
+                    <div id="patent-trace" hidden>
+                        <p id="trace-summary" class="muted"></p>
+                        <h3>实际参与的实体</h3>
+                        <div class="forecast-table-wrap">
+                            <table>
+                                <thead><tr><th scope="col">实体</th><th scope="col">角色</th><th scope="col">绑定列</th><th scope="col">实测 / 插补</th><th scope="col">覆盖率</th><th scope="col">贡献占比</th><th scope="col">状态</th></tr></thead>
+                                <tbody id="trace-entities"></tbody>
+                            </table>
+                        </div>
+                        <h3>实际生效的关系</h3>
+                        <div class="forecast-table-wrap">
+                            <table>
+                                <thead><tr><th scope="col">头实体</th><th scope="col">谓词</th><th scope="col">尾实体</th><th scope="col">生效时段</th><th scope="col">来源</th></tr></thead>
+                                <tbody id="trace-relations"></tbody>
+                            </table>
+                        </div>
+                        <h3>实际使用的观测</h3>
+                        <p id="trace-window" class="muted"></p>
+                        <div class="forecast-table-wrap">
+                            <table>
+                                <thead><tr><th scope="col">实体</th><th scope="col">绑定列</th><th scope="col">窗口内实测</th><th scope="col">插补</th><th scope="col">最近一条原始值</th></tr></thead>
+                                <tbody id="trace-observations"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div id="forecast-point-factors" class="forecast-table-wrap" hidden>
+                        <table>
+                            <thead><tr><th scope="col" id="point-factor-label">图谱因素</th><th scope="col">上一时步</th><th scope="col" id="point-factor-value">当前时步估计</th><th scope="col" id="point-factor-method">估计方式</th></tr></thead>
+                            <tbody id="forecast-point-rows"></tbody>
+                        </table>
+                    </div>
+                </details>
+                <details id="patent-forecast-process" class="forecast-backtests" hidden>
+                    <summary>图谱 TCN 预测依据</summary>
+                    <p id="patent-graph-summary" class="muted"></p>
+                    <ol>
+                        <li>从运行报告识别实体和时序关系，或导入已有图谱，再把历史 CSV 观测按时间戳挂接到图谱实体。</li>
+                        <li>用 DistMult 初始化实体和关系向量，以观测值更新向量，再对三元组做注意力聚合。</li>
+                        <li>用跨时注意力和两层感知机融合特征，再用因果卷积、批归一化和自注意力预测各实体分量。将分量求和得到发电量。</li>
+                    </ol>
+                </details>
+                <details id="model-backtests" class="forecast-backtests" hidden>
+                    <summary>回测详情</summary>
+                    <div class="forecast-table-wrap">
+                        <table>
+                            <thead><tr><th scope="col">预测跨度</th><th scope="col">模型</th><th scope="col">单步 MAE</th><th scope="col">RMSE</th><th scope="col">峰值 MAE</th><th scope="col">谷值 MAE</th></tr></thead>
+                            <tbody id="backtest-rows"></tbody>
+                        </table>
+                    </div>
+                </details>
+                <section class="forecast-detail" id="forecast-detail" aria-labelledby="detail-heading" hidden>
+                    <div class="panel-header"><h2 id="detail-heading">预测明细</h2></div>
+                    <div class="forecast-table-wrap">
+                        <table>
+                            <thead><tr><th scope="col">序号</th><th scope="col">时间</th><th scope="col" id="value-heading">预测值</th></tr></thead>
+                            <tbody id="detail-rows"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </section>
+        </div>
+        <footer class="patent-references" aria-labelledby="patent-references-heading">
+            <h2 id="patent-references-heading">参考专利</h2>
+            <ul>
+                <li class="patent-reference-title">《一种知识图谱引导的发电量预测方法》</li>
+            </ul>
+        </footer>
+    </main>
+</body>
+</html>
+

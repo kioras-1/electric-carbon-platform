@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>实体抽取</title>
+    <link rel="stylesheet" href="css/kg-builder.css?v=20261217-full-merge">
+    <link rel="stylesheet" href="css/entity-extract.css?v=20261217-auto-flow">
+    <script defer src="js/runtime-config.js"></script>
+    <script defer src="js/app-config.js"></script>
+    <script defer src="js/entity-extract.js?v=20261217-final-polish"></script>
+</head>
+<body>
+    <header class="kg-header">
+        <div>
+            <a class="kg-back" href="dashboard.html">← 返回工作台</a>
+            <h1>实体抽取</h1>
+        </div>
+        <div class="kg-actions">
+            <button type="button" class="button" id="reset-workbench">重置</button>
+            <button type="button" class="button primary" id="run-extract">开始抽取三类实体</button>
+        </div>
+    </header>
+
+    <main>
+        <ol class="pipeline" aria-label="抽取流程">
+            <li data-step="1" data-status="running"><span class="step-dot" aria-hidden="true">0</span>输入文档</li>
+            <li data-step="2"><span class="step-dot" aria-hidden="true">1</span>三类异构实体抽取</li>
+            <li data-step="3"><span class="step-dot" aria-hidden="true">2</span>写入统一图谱库</li>
+        </ol>
+
+        <div class="build-progress ee-summary-bar">
+            <p class="build-status" id="extract-model-hint">抽取模型：检测中…</p>
+            <div class="extraction-badges ee-top-badges">
+                <span class="extraction-badge" id="storage-pill" title="草稿库连接状态">检测图库…</span>
+                <span class="extraction-badge">图库数据集 <strong id="dataset-count">0</strong></span>
+                <span class="extraction-badge">本次抽取实体 <strong id="extracted-count">0</strong></span>
+            </div>
+        </div>
+
+        <div class="ee-workspace">
+            <!-- 1. 输入文档 -->
+            <section class="panel ee-panel" aria-labelledby="input-heading">
+                <div class="panel-header">
+                    <h2 id="input-heading">输入文档</h2>
+                    <span id="char-count">0 字</span>
+                </div>
+                <label class="drop-area ee-drop-compact" for="source-doc-file">
+                    <span class="upload-mark" aria-hidden="true">↑</span>
+                    <strong id="source-doc-label">选择文件或拖放到此处</strong>
+                    <small>支持 PDF、Word、Excel、CSV、TXT、MD 和图片（可同时选中主文档与配套 Excel，最大 15 MB）</small>
+                    <input type="file" id="source-doc-file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.md,.ppt,.pptx,.png,.jpg,.jpeg,.bmp,.webp,.tif,.tiff">
+                </label>
+                <div class="ee-companion-box">
+                    <label class="ee-companion-trigger" for="companion-doc-file">
+                        <span>＋ 附带配套业务明细表（可选）</span>
+                        <small>如 完整业务数据.xlsx，抽完表格后自动就绪，无需手动去综合图谱关联</small>
+                        <input type="file" id="companion-doc-file" multiple accept=".xlsx,.xls,.csv,.json,.docx,.pdf">
+                    </label>
+                    <ul class="ee-companion-list" id="companion-file-list"></ul>
+                </div>
+                <div class="ee-view-switch" id="source-view-switch" hidden>
+                    <button type="button" class="ee-switch-btn" id="source-visual-tab" data-view="visual" data-active="true">原件预览</button>
+                    <button type="button" class="ee-switch-btn" data-view="text">提取文本</button>
+                </div>
+                <iframe id="source-pdf-frame" class="ee-pdf-frame" title="已导入 PDF 预览" hidden></iframe>
+                <div id="source-image-wrap" class="ee-image-wrap" hidden>
+                    <img id="source-image-preview" alt="已导入图片预览">
+                </div>
+                <textarea id="source-text" class="ee-textarea" placeholder="在此粘贴电碳核算规范、运行报告、公式说明或附表内容，或点击上方导入文档…"></textarea>
+                <p class="ee-status" id="extract-status" role="status" hidden></p>
+            </section>
+
+            <!-- 2. 三类异构实体抽取结果 -->
+            <section class="panel ee-panel" aria-labelledby="result-heading">
+                <div class="panel-header">
+                    <h2 id="result-heading">三类异构实体抽取结果</h2>
+                    <button type="button" class="button ee-btn-sm" id="cycle-category">切换分类</button>
+                </div>
+                <div class="ee-tabs" id="category-tabs" role="tablist" aria-label="实体分类筛选">
+                    <button type="button" class="ee-tab" data-cat="all" data-active="true">全部实体 <span id="count-all">0</span></button>
+                    <button type="button" class="ee-tab" data-cat="factor"><i class="ee-dot factor"></i>电碳因子 <span id="count-factor">0</span></button>
+                    <button type="button" class="ee-tab" data-cat="variable"><i class="ee-dot variable"></i>公式变量 <span id="count-variable">0</span></button>
+                    <button type="button" class="ee-tab" data-cat="table"><i class="ee-dot table"></i>表格节点 <span id="count-table">0</span></button>
+                </div>
+                <div class="ee-results-body" id="entity-results">
+                    <div class="ee-empty" id="entity-empty">
+                        <strong>等待执行实体抽取</strong>
+                        <p>在左侧导入文档或输入文本，点击右上角「开始抽取三类实体」，将在此分类展示电碳因子、公式变量与表格节点。</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. 写入统一图谱库数据集 -->
+            <section class="panel ee-panel" aria-labelledby="dataset-heading">
+                <div class="panel-header ee-dataset-head" id="dataset-banner" data-mode="create">
+                    <h2 id="dataset-heading">写入统一图谱库</h2>
+                    <span class="extraction-badge" id="dataset-mode-tag" data-tone="good">新建模式</span>
+                </div>
+
+                <div class="ee-dataset-body">
+                    <div class="ee-field">
+                        <label for="target-dataset">目标数据集（默认新建，选择已有项可覆盖）</label>
+                        <select id="target-dataset">
+                            <option value="">＋ 直接创建新数据集（默认）</option>
+                        </select>
+                    </div>
+
+                    <div class="ee-existing-bar" id="existing-dataset-bar" hidden>
+                        <span id="existing-dataset-meta" class="muted"></span>
+                        <div class="ee-existing-actions">
+                            <button type="button" class="button ee-btn-sm" id="load-dataset-entities">加载已存实体</button>
+                            <button type="button" class="button ee-btn-sm ee-danger" id="delete-dataset">删除</button>
+                        </div>
+                    </div>
+
+                    <div class="ee-field">
+                        <label for="dataset-name">数据集名称</label>
+                        <input type="text" id="dataset-name" placeholder="例如：2026华东电碳实体数据集">
+                    </div>
+
+                    <div class="ee-field">
+                        <label for="dataset-category">归属实体类别</label>
+                        <select id="dataset-category">
+                            <option value="mixed">混合数据集（包含三类实体）</option>
+                            <option value="factor">电碳因子实体集</option>
+                            <option value="variable">电碳变量实体集</option>
+                            <option value="table">电碳表格节点集</option>
+                        </select>
+                    </div>
+
+                    <div class="ee-field">
+                        <label for="dataset-desc">数据集说明 / 备注</label>
+                        <textarea id="dataset-desc" rows="4" placeholder="输入来源文档或版本说明…"></textarea>
+                    </div>
+
+                    <div class="ee-write-summary" id="write-summary">
+                        完成左侧三类实体抽取后，即可一键写入统一图谱库。
+                    </div>
+
+                    <button type="button" class="button primary ee-save-btn" id="save-dataset" disabled>＋ 创建并插入草稿库</button>
+                    <p class="ee-status" id="dataset-status" role="status" hidden></p>
+                </div>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

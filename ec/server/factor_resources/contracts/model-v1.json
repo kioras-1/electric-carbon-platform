@@ -1,0 +1,73 @@
+{
+  "version": "model-plan-v1",
+  "stage": 4.2,
+  "code_ready": true,
+  "trained": true,
+  "model_assets_downloaded": true,
+  "pretrained_encoder_ready": true,
+  "trained_checkpoint_ready": true,
+  "optimizer_steps": 6660,
+  "verification_encoder": "4.1临时小BERT仅用于单元测试；4.2正式训练/推理使用官方预训练BERT-base-Chinese",
+  "relation_graph": "路径中心节点与其路径外邻域关系文本组成星形语义关系图；含自环、查询条件、两头注意力，不连接互无关系的邻居",
+  "pipeline": [
+    "bert",
+    "query_conditioned_relation_gat",
+    "bidirectional_attention",
+    "matching_fnn",
+    "lstm",
+    "max_pool",
+    "scoring_fnn",
+    "softmax"
+  ],
+  "bert": {
+    "name": "BERT-base-Chinese",
+    "frozen": true,
+    "embedding_dim": 768,
+    "local_directory": "data/models/bert-base-chinese",
+    "cache": "only fixed encoder representations; cache keys include encoder/tokenizer/content hashes"
+  },
+  "initial_configuration": {
+    "projection_dim": 128,
+    "gat_layers": 1,
+    "gat_heads": 2,
+    "lstm_layers": 1,
+    "lstm_hidden_dim": 64,
+    "matching_hidden_dim": 64,
+    "note": "工程初始值；修改需记录模型配置版本，不宣称专利给定值"
+  },
+  "training": {
+    "trainable": [
+      "projection",
+      "relation_gat",
+      "matching_fnn",
+      "lstm",
+      "scoring_fnn"
+    ],
+    "initial_objective": "KL divergence against normalized positive-entity label distribution",
+    "split": "frozen in stage 3 before training; do not move test samples after observing results",
+    "checkpoint": "weights + encoder/tokenizer identity + config + dataset/split hashes",
+    "readiness": "random initialization or missing pretrained BERT weights is not a trained result",
+    "run_contract": "training-run-v1.json",
+    "recovery_contract": "training-recovery-v1.json",
+    "history": "data/training-runs/factor-model-v1/epochs.jsonl",
+    "completion_contract": "training-completion-v1.json"
+  },
+  "candidate_policy": {
+    "base": "patent-style one/two-hop retrieval paths",
+    "hierarchy": "explicit geography index may resolve scope descendants; do not silently drop units beyond candidate radius",
+    "validation": "coverage and exclusions shown separately from neural scores"
+  },
+  "scope": "检索和匹配；不预测未来电量，不直接回归因子，不复用专利一调度权重",
+  "training_bundle": "data/training/query-samples-v1",
+  "training_contract": "training-v1.json",
+  "target_definition": "图谱计算属性拥有者集合检索：本地原子机组 + 有正调入时所需外部来源机组或外部直接因子实体",
+  "runtime_state_source": "/api/carbon-factor/health; model-contract overlays actual artifact status",
+  "model_version": "factor-model-v1",
+  "evaluation": {
+    "required_queries_passed": 7,
+    "required_queries_total": 7,
+    "test_exact_set_accuracy": 0.8666666666666667,
+    "test_micro_f1": 0.9885057471264368,
+    "remaining_limit": "some city incoming-electricity queries under-retrieve external source; not full accuracy"
+  }
+}

@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><script defer src="/vendor/g6-5.1.1.min.js"></script><script defer src="/js/kg-g6.js?v=20261215-formula-hl"></script><script defer src="/js/kg-source-graph.js?v=auto-20261217"></script><script defer src="/js/kg-automatic.js?v=auto-20261217"></script>
+    <meta charset="UTF-8"><script src="js/dispatch-session.js"></script><link rel="stylesheet" href="css/dispatch-graph-source.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电碳工具 - 基于知识图谱的电碳核算系统</title>
+    <link rel="stylesheet" href="css/style.css?v=20260530-layout">
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link rel="preload" href="vendor/fontawesome-6.4.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <style>
+        /* 工具模块样式 */
+        .tools-container {
+            width: calc(100% - clamp(24px, 2vw, 40px));
+            max-width: none;
+            margin: 0 auto;
+            padding: clamp(10px, 1.2vw, 18px) 0 clamp(22px, 2vw, 36px);
+        }
+        
+        .tool-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 5px;
+            margin-bottom: clamp(12px, 1.5vw, 18px);
+            border: 1px solid #d6e8ee;
+            box-shadow: 0 6px 18px rgba(31, 92, 118, 0.06);
+        }
+        
+        .tool-tab-btn {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 500;
+            color: #6c757d;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .tool-tab-btn:hover {
+            background: #e6f7f5;
+            color: #0f766e;
+        }
+        
+        .tool-tab-btn.active {
+            background: #dff7f4;
+            color: #0f6670;
+            box-shadow: none;
+            border: 1px solid #9ed8d4;
+        }
+        
+        .tool-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .tool-content.active {
+            display: block;
+        }
+        .calc-content {
+            display: none;
+        }
+        .calc-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* 计算工具样式 */
+        .calculation-section {
+            background: white;
+            border-radius: 12px;
+            padding: clamp(16px, 1.6vw, 22px);
+            margin-bottom: 18px;
+            box-shadow: 0 8px 24px rgba(31, 92, 118, 0.08);
+            border: 1px solid #dbe7ea;
+            min-width: 0;
+        }
+        
+        .calculation-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .calc-tab-btn {
+            padding: 10px 16px;
+            border: 1px solid #dee2e6;
+            background: white;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #495057;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        
+        .calc-tab-btn:hover {
+            background: #e9ecef;
+            border-color: #adb5bd;
+        }
+        
+        .calc-tab-btn.active {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+        
+        /* 知识图谱样式 */
+        .graph-container {
+            border: 1px solid #dee2e6;
+            border-radius: 12px;
+            background: #fbfeff;
+            position: relative;
+            overflow: hidden;
+            height: clamp(420px, calc(100vh - 300px), 680px);
+            min-height: 0;
+            margin-bottom: 14px;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 8px 22px rgba(31, 92, 118, 0.06);
+        }
+        
+        .knowledge-svg {
+            width: 100%;
+            height: 100%;
+            transition: transform 0.3s ease;
+            cursor: grab;
+            transform-origin: center;
+        }
+        
+        .knowledge-svg:active {
+            cursor: grabbing;
+        }
+        
+        .kg-node {
+            cursor: pointer;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.1));
+            transition: all 0.3s ease;
+        }
+        
+        .kg-node:hover {
+            filter: drop-shadow(4px 4px 8px rgba(0,0,0,0.25));
+            cursor: pointer;
+        }
+        
+        .kg-node.selected {
+            stroke-width: 3;
+            stroke: #ffc107;
+            filter: drop-shadow(0 0 10px rgba(255, 193, 7, 0.6));
+        }
+        
+        .kg-link {
+            stroke: #6c757d;
+            stroke-width: 2;
+            fill: none;
+            opacity: 0.7;
+            transition: all 0.3s ease;
+        }
+        
+        .kg-link:hover {
+            stroke-width: 3;
+            opacity: 1;
+            stroke: #007bff;
+        }
+        
+        .kg-link-label {
+            font-size: 11px;
+            fill: #495057;
+            text-anchor: middle;
+            pointer-events: none;
+            font-weight: 500;
+        }
+        
+        .kg-node-label {
+            font-size: 12px;
+            font-weight: 600;
+            text-anchor: middle;
+            pointer-events: none;
+            fill: #212529;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+        }
+        
+        /* 节点类型特定样式 */
+        .kg-node.resource {
+            stroke: #28a745;
+            stroke-width: 2;
+        }
+        
+        .kg-node.facility {
+            stroke: #dc3545;
+            stroke-width: 2;
+        }
+        
+        .kg-node.technology {
+            stroke: #6f42c1;
+            stroke-width: 2;
+        }
+        
+        .kg-node.equipment {
+            stroke: #fd7e14;
+            stroke-width: 2;
+        }
+        
+        .kg-node.standard {
+            stroke: #20c997;
+            stroke-width: 2;
+        }
+        
+        .kg-node.policy {
+            stroke: #e83e8c;
+            stroke-width: 2;
+        }
+        
+        .kg-node.monitoring {
+            stroke: #6c757d;
+            stroke-width: 2;
+        }
+        
+        /* 图谱控制面板 */
+        .graph-controls {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 8px;
+            padding: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+        
+        .graph-controls button {
+            margin: 2px;
+            padding: 5px 10px;
+            border: 1px solid #dee2e6;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+        
+        .graph-controls button:hover {
+            background: #f8f9fa;
+            border-color: #007bff;
+        }
+        
+        /* 节点信息面板 */
+        .node-info-panel {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            right: 15px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            max-height: 150px;
+            overflow-y: auto;
+            display: none;
+            z-index: 10;
+        }
+        
+        .node-info-panel h5 {
+            margin: 0 0 10px 0;
+            color: #007bff;
+            font-size: 14px;
+        }
+        
+        .node-info-panel p {
+            margin: 5px 0;
+            font-size: 12px;
+            color: #495057;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .tools-container {
+                width: min(100% - 20px, 100%);
+            }
+
+            .tool-tabs {
+                flex-direction: column;
+            }
+            
+            .calculation-tabs {
+                flex-direction: column;
+            }
+            
+            .calc-tab-btn {
+                text-align: center;
+            }
+
+            .calculation-section .row.mb-4 {
+                row-gap: 12px;
+            }
+
+            .calculation-section .btn-group {
+                width: 100%;
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .calculation-section .btn-group .btn {
+                border-radius: 6px !important;
+                white-space: normal;
+            }
+
+            .graph-container {
+                height: clamp(360px, 58vh, 560px);
+            }
+        }
+    </style>
+<script src="/graph-assets/nodes.js?v=4"></script><link rel="stylesheet" href="/graph-assets/workbench.css?v=3"><link rel="stylesheet" href="/css/kg-source-graph.css?v=auto-20261217"></head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1>电碳工具</h1>
+            <div class="header-actions">
+                <button onclick="backToDashboard()" class="back-btn">返回主页</button>
+                <button onclick="logout()" class="logout-btn">退出登录</button>
+            </div>
+        </div>
+    </header>
+    
+    <main class="main">
+        <div class="tools-container">
+            <!-- 工具选择标签 -->
+            <div class="tool-tabs">
+                <button class="tool-tab-btn active" onclick="showToolTab('calculation')">
+                    <i class="fas fa-calculator"></i>
+                    碳排放因子计算
+                </button>
+                <button class="tool-tab-btn" onclick="showToolTab('knowledge-graph')">
+                    <i class="fas fa-project-diagram"></i>
+                    知识图谱
+                </button>
+            </div>
+            
+            <!-- 碳排放因子计算工具 -->
+            <div id="calculation-tool" class="tool-content active">
+                <div class="calculation-section">
+                    <h3><i class="fas fa-calculator me-2"></i>电力碳排放因子计算工具</h3>
+                    <p class="text-muted">计算火电厂单位发电量的电煤调运量、运输排放、燃烧排放和灰渣处理排放</p>
+                    
+                    <div class="calculation-tabs">
+                        <button class="calc-tab-btn active" onclick="showCalcTab('coal-transport')">电煤调运量</button>
+                        <button class="calc-tab-btn" onclick="showCalcTab('transport-emission')">运输排放</button>
+                        <button class="calc-tab-btn" onclick="showCalcTab('combustion-emission')">燃烧排放</button>
+                        <button class="calc-tab-btn" onclick="showCalcTab('ash-handling')">灰渣处理</button>
+                        <button class="calc-tab-btn" onclick="showCalcTab('total-calculation')">总量计算</button>
+                    </div>
+                    
+                    <!-- 电煤调运量计算 -->
+                    <div id="coal-transport" class="calc-content active">
+                        <div class="calculation-card">
+                            <h4>火电厂单位发电量的电煤调运量计算</h4>
+                            <p class="formula bg-light p-3 rounded">
+                                <strong>公式：</strong>电煤调运量 = 发电厂标准煤耗 / 原煤转为等质量标煤的转换系数
+                            </p>
+                            
+                            <form id="coalTransportForm" class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="standardCoalConsumption" class="form-label">发电厂标准煤耗 (kg/kWh)</label>
+                                    <input type="number" class="form-control" id="standardCoalConsumption" name="standardCoalConsumption" step="0.0001" required>
+                                    <div class="form-text">
+                                        <small class="text-info">
+                                            <i class="fas fa-info-circle me-1"></i>
+                                            <strong>技术参数参考：</strong><br>
+                                            • 中压凝汽式电厂：约 0.45 kg/(kW·h)<br>
+                                            • 高压电厂：约 0.36 kg/(kW·h)<br>
+                                            • 超高压电厂：约 0.34 kg/(kW·h)<br>
+                                            • 亚临界电厂：约 0.32 kg/(kW·h)<br>
+                                            • 热电厂（较好）：约 0.28 kg/(kW·h)
+                                        </small>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <label for="conversionFactor" class="form-label">原煤转为等质量标煤的转换系数</label>
+                                    <input type="number" class="form-control" id="conversionFactor" name="conversionFactor" step="0.0001" value="0.99" required>
+                                </div>
+                                
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-calculator me-2"></i>计算
+                                    </button>
+                                </div>
+                            </form>
+                            
+                            <div id="coalTransportResult" class="result-section mt-4"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- 运输排放计算 -->
+                    <div id="transport-emission" class="calc-content">
+                        <div class="calculation-card">
+                            <h4>电煤运输排放计算</h4>
+                            <p class="formula bg-light p-3 rounded">
+                                <strong>公式：</strong>运输排放 = Σ(电煤调运量 × 运输方式比例 × 运输距离 × 燃料消耗 × 燃烧值 × CO₂排放因子)
+                            </p>
+                            
+                            <form id="transportEmissionForm" class="row g-3">
+                                <!-- 基础参数 -->
+                                <div class="col-12">
+                                    <h6 class="text-primary mb-3">基础参数</h6>
+                                </div>
+                                
+                                <div class="col-md-3">
+                                    <label for="coalTransportAmount" class="form-label">电煤调运量 (kg/kWh)</label>
+                                    <input type="number" class="form-control" id="coalTransportAmount" name="coalTransportAmount" step="0.0001" required>
+                                </div>
+                                
+                                <div class="col-md-3">
+                                    <label for="fuelHeatingValue" class="form-label">燃油燃烧值 (MJ/kg)</label>
+                                    <input type="number" class="form-control" id="fuelHeatingValue" name="fuelHeatingValue" step="0.0001" value="43.0" required>
+                                </div>
+                                
+                                <div class="col-md-3">
+                                    <label for="co2Factor" class="form-label">CO₂排放因子 (kg CO₂/GJ)</label>
+                                    <input type="number" class="form-control" id="co2Factor" name="co2Factor" step="0.0001" value="74.1" required>
+                                </div>
+                                
+                                <!-- 铁路运输 -->
+                                <div class="col-12 mt-4">
+                                    <h6 class="text-success mb-3">
+                                        <i class="fas fa-train me-2"></i>铁路运输
+                                    </h6>
+                                </div>
+                                
+                                <div class="col-md-3">
+                                    <label for="railwayRatio" class="form-label">铁路运输比例 (%)</label>
+                                    <input type="number" class="form-control" id="railwayRatio" name="railwayRatio" step="0.0001" value="0" min="0" max="100">
+                                </div>
+                                
+                                <div class="col-md-3">
+                                    <label for="dieselRatio" class="form-label">柴油机车比例 (%)</label>
+                                    <input type="number" class="form-control" id="dieselRatio" name="dieselRatio" step="0.0001" value="0" min="0" max="100">
+                                </div>
+                                
+                                <div class="col-md-3">
+                                    <label for="railwayDistance" class="form-label">铁路运输距离 (km)</label>
+                                    <input type="number" class="form-control" id="railwayDistance" name="railwayDistance" step="0.0001" value="0" min="0">
+                                </div>
+                                
+                                <div class="col-md-3">
+                                    <label for="railwayFuelConsumption" class="form-label">铁路燃料消耗 (kg/t·km)</label>
+                                    <input type="number" class="form-control" id="railwayFuelConsumption" name="railwayFuelConsumption" step="0.0001" value="0.0025">
+                                </div>
+                                
+                                <!-- 公路运输 -->
+                                <div class="col-12 mt-4">
+                                    <h6 class="text-warning mb-3">
+                                        <i class="fas fa-truck me-2"></i>公路运输
+                                    </h6>
+                                </div>
+                                
+                                <div class="col-md-4">
+                                    <label for="highwayRatio" class="form-label">公路运输比例 (%)</label>
+                                    <input type="number" class="form-control" id="highwayRatio" name="highwayRatio" step="0.0001" value="0" min="0" max="100">
+                                </div>
+                                
+                                <div class="col-md-4">
+                                    <label for="highwayDistance" class="form-label">公路运输距离 (km)</label>
+                                    <input type="number" class="form-control" id="highwayDistance" name="highwayDistance" step="0.0001" value="0" min="0">
+                                </div>
+                                
+                                <div class="col-md-4">
+                                    <label for="highwayFuelConsumption" class="form-label">公路燃料消耗 (kg/t·km)</label>
+                                    <input type="number" class="form-control" id="highwayFuelConsumption" name="highwayFuelConsumption" step="0.0001" value="0.034">
+                                </div>
+                                
+                                <!-- 水路运输 -->
+                                <div class="col-12 mt-4">
+                                    <h6 class="text-info mb-3">
+                                        <i class="fas fa-ship me-2"></i>水路运输
+                                    </h6>
+                                </div>
+                                
+                                <div class="col-md-4">
+                                    <label for="waterwayRatio" class="form-label">水路运输比例 (%)</label>
+                                    <input type="number" class="form-control" id="waterwayRatio" name="waterwayRatio" step="0.0001" value="0" min="0" max="100">
+                                </div>
+                                
+                                <div class="col-md-4">
+                                    <label for="waterwayDistance" class="form-label">水路运输距离 (km)</label>
+                                    <input type="number" class="form-control" id="waterwayDistance" name="waterwayDistance" step="0.0001" value="0" min="0">
+                                </div>
+                                
+                                <div class="col-md-4">
+                                    <label for="waterwayFuelConsumption" class="form-label">水路燃料消耗 (kg/t·km)</label>
+                                    <input type="number" class="form-control" id="waterwayFuelConsumption" name="waterwayFuelConsumption" step="0.0001" value="0.0015">
+                                </div>
+                                
+                                <div class="col-12 mt-4">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-calculator me-2"></i>计算运输排放
+                                    </button>
+                                </div>
+                            </form>
+                            
+                            <div id="transportEmissionResult" class="result-section mt-4"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- 燃烧排放计算 -->
+                    <div id="combustion-emission" class="calc-content">
+                        <div class="calculation-card">
+                            <h4>电煤燃烧排放计算</h4>
+                            <p class="formula bg-light p-3 rounded">
+                                <strong>公式：</strong>燃烧排放 = 电煤调运量 × 碳含量 × 氧化率 × (44/12)
+                            </p>
+                            
+                            <form id="combustionEmissionForm" class="row g-3">
+                                <div class="col-md-3">
+                                    <label for="coalAmount" class="form-label">电煤调运量 (kg/kWh)</label>
+                                    <input type="number" class="form-control" id="coalAmount" name="coalAmount" step="0.0001" required>
+                                </div>
+                                
+                                <div class="col-md-3">
+                                    <label for="carbonContent" class="form-label">碳含量 (%)</label>
+                                    <input type="number" class="form-control" id="carbonContent" name="carbonContent" step="0.0001" value="65" required>
+                                </div>
+                                
+                                <div class="col-md-3">
+                                    <label for="oxidationRate" class="form-label">氧化率 (%)</label>
+                                    <input type="number" class="form-control" id="oxidationRate" name="oxidationRate" step="0.0001" value="98" required>
+                                </div>
+                                
+                                <div class="col-md-3">
+                                    <label class="form-label">CO₂/C 转换系数</label>
+                                    <input type="text" class="form-control" value="44/12 ≈ 3.67" readonly>
+                                </div>
+                                
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-calculator me-2"></i>计算
+                                    </button>
+                                </div>
+                            </form>
+                            
+                            <div id="combustionEmissionResult" class="result-section mt-4"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- 灰渣处理排放计算 -->
+                    <div id="ash-handling" class="calc-content">
+                        <div class="calculation-card">
+                            <h4>灰渣处理排放计算</h4>
+                            <p class="formula bg-light p-3 rounded">
+                                <strong>公式：</strong>灰渣处理排放 = 电煤调运量 × 灰分含量 × 处理排放因子
+                            </p>
+                            
+                            <form id="ashHandlingForm" class="row g-3">
+                                <div class="col-md-4">
+                                    <label for="coalAmountAsh" class="form-label">煤炭用量 (kg/kWh)</label>
+                                    <input type="number" class="form-control" id="coalAmountAsh" name="coalAmountAsh" step="0.0001" required>
+                                </div>
+                                
+                                <div class="col-md-4">
+                                    <label for="ashContent" class="form-label">灰分含量 (%)</label>
+                                    <input type="number" class="form-control" id="ashContent" name="ashContent" step="0.0001" value="15" required>
+                                </div>
+                                
+                                <div class="col-md-4">
+                                    <label for="ashEmissionFactor" class="form-label">灰渣处理排放因子 (kg CO₂/t)</label>
+                                    <input type="number" class="form-control" id="ashEmissionFactor" name="ashEmissionFactor" step="0.0001" value="5.0" required>
+                                </div>
+                                
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-calculator me-2"></i>计算
+                                    </button>
+                                </div>
+                            </form>
+                            
+                            <div id="ashHandlingResult" class="result-section mt-4"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- 总量计算 -->
+                    <div id="total-calculation" class="calc-content">
+                        <div class="calculation-card">
+                            <h4>电力碳排放因子总量计算</h4>
+                            <p class="formula bg-light p-3 rounded">
+                                <strong>公式：</strong>总碳排放因子 = 运输排放 + 燃烧排放 + 灰渣处理排放
+                            </p>
+                            
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <label class="form-label">运输排放 (kg CO₂/kWh)</label>
+                                    <input type="number" class="form-control" id="totalTransport" readonly>
+                                </div>
+                                
+                                <div class="col-md-3">
+                                    <label class="form-label">燃烧排放 (kg CO₂/kWh)</label>
+                                    <input type="number" class="form-control" id="totalCombustion" readonly>
+                                </div>
+                                
+                                <div class="col-md-3">
+                                    <label class="form-label">灰渣处理排放 (kg CO₂/kWh)</label>
+                                    <input type="number" class="form-control" id="totalAsh" readonly>
+                                </div>
+                                
+                                <div class="col-md-3">
+                                    <label class="form-label">总碳排放因子 (kg CO₂/kWh)</label>
+                                    <input type="number" class="form-control" id="totalEmission" readonly style="font-weight: bold; background-color: #e3f2fd;">
+                                </div>
+                                
+                                <div class="col-12">
+                                    <button type="button" class="btn btn-success" onclick="calculateTotal()">
+                                        <i class="fas fa-plus me-2"></i>计算总量
+                                    </button>
+                                    <button type="button" class="btn btn-secondary ms-2" onclick="clearAllResults()">
+                                        <i class="fas fa-eraser me-2"></i>清空结果
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div id="totalCalculationResult" class="result-section mt-4"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 知识图谱工具 -->
+            <div id="knowledge-graph-tool" class="tool-content">
+                <div class="calculation-section">
+                    <h3><i class="fas fa-project-diagram me-2"></i>电碳知识图谱</h3>
+                    <p class="text-muted">电力碳排放领域知识图谱可视化，展示实体关系和知识结构。下方展示调度仿真图谱，可切换数据版本和时段；点击节点查看属性或进入同一场景的调度。</p>
+                    
+                    <!-- 控制面板 -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="btn-group" role="group">
+                                <button type="button" class="btn btn-outline-primary" onclick="resetGraph()">
+                                    <i class="fas fa-home me-1"></i>重置视图
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="zoomIn()">
+                                    <i class="fas fa-search-plus me-1"></i>放大
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="zoomOut()">
+                                    <i class="fas fa-search-minus me-1"></i>缩小
+                                </button>
+                                <button type="button" class="btn btn-outline-info" onclick="showGraphStats()">
+                                    <i class="fas fa-chart-bar me-1"></i>统计
+                                </button>
+                                <button type="button" class="btn btn-success" onclick="openDetailedGraph()">
+                                    <i class="fas fa-expand me-1"></i>详细图谱
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select" id="layoutSelect" onchange="changeLayout()">
+                                <option value="force">力导向布局</option>
+                                <option value="circular">环形布局</option>
+                                <option value="hierarchical">层次布局</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="graph-search" placeholder="搜索节点..." onkeyup="searchKnowledgeGraph()">
+                                <button class="btn btn-outline-secondary" type="button" onclick="searchKnowledgeGraph()">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 知识图谱容器 -->
+                    <div class="graph-container">
+                        <svg id="knowledge-graph" class="knowledge-svg"></svg>
+                    </div>
+                    
+                    <!-- 节点信息面板 -->
+                    <div id="node-info" class="mt-3" style="display: none;">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">节点信息</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="node-details"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <script defer src="js/runtime-config.js"></script>
+    <script defer src="js/app-config.js?v=20260529-api-origin"></script>
+<script defer src="js/carbon-tools.js?v=c2-stage13"></script>
+<script defer src="js/kg-library.js?v=c2-auto-20261217"></script><script defer src="js/dispatch-graph-source.js?v=c2-stage13"></script>
+</body>
+</html>

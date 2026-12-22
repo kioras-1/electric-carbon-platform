@@ -1,0 +1,12 @@
+{
+  "service": "spatiotemporal-carbon-factor",
+  "host": "127.0.0.1",
+  "port": 18109,
+  "data_dir": "data",
+  "runtime_dir": "runtime",
+  "contract_version": "1.0",
+  "scope_id": "factor-simulation-v1",
+  "stage": 8,
+  "boundary_id": "simulation-generation-co2-v1",
+  "standalone_access": "local-development-only"
+}

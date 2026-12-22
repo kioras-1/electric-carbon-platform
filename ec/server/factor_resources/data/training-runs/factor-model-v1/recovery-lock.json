@@ -1,0 +1,9 @@
+{
+  "restored_checkpoint": "epoch-0021.pt",
+  "previous_completed_epoch": 34,
+  "restored_weight_optimizer_steps": 3780,
+  "previous_executed_steps": 6120,
+  "optimizer_reinitialized": true,
+  "calibration_contract_sha256": "fff3be5e3ae3e5f3b364f9fde15a2d7ad1496077b5aeb9e93bfd828a650a94a5",
+  "trainer_sha256": "71d1be6c50a5cef8f23e17d184ec8e36ad2c868cb77c8013ec06ca0cd02808f1"
+}

@@ -1,0 +1,13 @@
+{
+  "version": "factor-training-recovery-v1",
+  "reason": "previous process interrupted after epoch 34; preserve original checkpoints and log",
+  "base_contract": "training-run-v1.json",
+  "weights": "restore previous validation-selected checkpoint",
+  "optimizer": "reinitialize AdamW because original run did not persist optimizer state; record warm restart honestly",
+  "counter": "continue logged executed optimizer-step count and append subsequent epochs",
+  "alpha_tie_break": "among equal validation exact-set and F1 results, choose smallest alpha in the original grid, prioritizing recall margin",
+  "calibration_reason": "training-only diagnosis found under-retrieval; no test metrics or test labels used for this decision",
+  "data_and_split_changes": false,
+  "architecture_changes": false,
+  "test_policy": "same as original: evaluate held-out test only after model and threshold are frozen"
+}

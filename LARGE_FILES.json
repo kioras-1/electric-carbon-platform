@@ -1,0 +1,27 @@
+[
+  {
+    "path": "ec/server/patent-tcn-yunling.pt",
+    "bytes": 11786141,
+    "sha256": "9e503ea43209435192a242555f28aac24441de61f20c28d4fff6e1985c2afed9"
+  },
+  {
+    "path": "ec/server/factor_resources/data/bert-cache/b5185e3f2cee27bcb17ef52f34d93208695ec141acbbc7025dd421656d7d3973.pt",
+    "bytes": 50900648,
+    "sha256": "35601af65aeae0cd1983213dc563eefd24cbbd41057905249aacf3d8f1ee8279"
+  },
+  {
+    "path": "ec/server/factor_resources/data/models/bert-base-chinese/model.safetensors",
+    "bytes": 411553788,
+    "sha256": "3404a1ffd8da507042e8161013ba2a4fc49858b4e3f8fbf5ce5724f94883aec3"
+  },
+  {
+    "path": "ec/server/knowledge_graph/resources/bge-small-zh-onnx/model.onnx",
+    "bytes": 94835369,
+    "sha256": "e256a606233996478f0eb6c99c9814e3797043d4a5563b4646b10929546196e5"
+  },
+  {
+    "path": "wheels/zh_core_web_sm-3.8.0-py3-none-any.whl",
+    "bytes": 48515003,
+    "sha256": "7de3bd267176b9b2a8defb6997c1cd296da16c57b5e712f72ea44a51755421c8"
+  }
+]

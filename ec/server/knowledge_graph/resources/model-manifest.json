@@ -1,0 +1,12 @@
+{
+  "column-pairs.csv": {
+    "sha256": "788a81bb363cf73f4cc01ecde7bfd97fd02b9f5b082444aea2791daa3c0062e9",
+    "origin": "member_packet_20261215",
+    "training_performed_in_stage5": false
+  },
+  "column-relations.npz": {
+    "sha256": "634718ed59ad2079d8680c3f45e02b8f8ec3d6ff7abf2256dd012d7a2ba9471a",
+    "origin": "member_packet_20261215",
+    "training_performed_in_stage5": false
+  }
+}

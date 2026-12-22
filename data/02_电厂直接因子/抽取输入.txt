@@ -1,0 +1,72 @@
+一厂直接碳排放因子资料
+资料性质：开发合成资料，用于验证文档抽取、知识图谱和专利计算，不是真实电网数据或论文原文。
+核算目标ID：plant-01。查询时段：2026-01-04T12:00:00+08:00 至 2026-01-04T13:00:00+08:00。
+配套完整业务原件：本目录的“完整业务数据.xlsx”；另提供完全等价的UTF-8文本“完整业务数据.json”，关联时二选一即可，不要把两份当两批新增数据。
+本Word/TXT用于实体和关系抽取，正文表格只展示查询时段的关键记录；完整时序、身份、能力、需求、燃料、调入与来源因子均在配套业务原件，不能仅凭正文完成全部核算。
+数值变化：调度scene-00011需求为4652.616kWh；因子数据unit-01-wind发电量调整为基础格式的95%。所有数值均在用户上传的资料内，不从系统旧业务库补齐。
+机组、电厂及地区代码沿用当前已验收模型的身份协议；这不是任意新机组或新结构的模型泛化证明。排放因子按CO2口径，调度按已记录的CO2e比较口径，不能混用。
+
+capacity_records_04
+entity_id	min_energy_kwh	max_energy_kwh
+unit-01-thermal	200.0	1000.0
+unit-01-hydro	0.0	461.252
+unit-01-wind	0.0	283.778
+unit-01-solar	0.0	700.0
+unit-02-thermal	200.0	1000.0
+unit-02-hydro	0.0	513.873
+unit-02-wind	0.0	123.909
+unit-02-solar	0.0	700.0
+unit-03-thermal	200.0	1000.0
+unit-03-hydro	0.0	407.056
+unit-03-wind	0.0	269.044
+unit-03-solar	0.0	700.0
+plant-01	200.0	2249.428
+plant-02	200.0	2150.759
+plant-03	200.0	2186.012
+
+external_factor_records_01
+region_id
+external-d
+
+fuel_records_01
+unit_id
+unit-01-thermal
+unit-02-thermal
+unit-03-thermal
+
+generation_records_03
+unit_id	generation_kwh	co2_kg
+unit-01-thermal	639.292287	
+unit-01-hydro	356.935126	0.0
+unit-01-wind	219.872864	0.0
+unit-01-solar	556.41337	0.0
+unit-02-thermal	776.725541	
+unit-02-hydro	375.340486	0.0
+unit-02-wind	105.654721	0.0
+unit-02-solar	482.565041	0.0
+unit-03-thermal	778.959649	
+unit-03-hydro	302.926635	0.0
+unit-03-wind	235.099306	0.0
+unit-03-solar	457.906112	0.0
+
+transfer_records_01
+source_region_id	target_region_id	energy_kwh
+external-d	area-a	0.0
+external-d	area-b	261.042868
+external-d	area-c	177.48917
+area-a	area-b	214.090308
+
+机组身份与归属（合成资料身份约定；非旧业务数值）
+序号	机组ID	展示名称	所属电厂ID	能源类型
+1	unit-01-thermal	1厂火电机组	plant-01	
+2	unit-01-hydro	1厂水电机组	plant-01	
+3	unit-01-wind	1厂风电机组	plant-01	
+4	unit-01-solar	1厂光伏机组	plant-01	
+5	unit-02-thermal	2厂火电机组	plant-02	
+6	unit-02-hydro	2厂水电机组	plant-02	
+7	unit-02-wind	2厂风电机组	plant-02	
+8	unit-02-solar	2厂光伏机组	plant-02	
+9	unit-03-thermal	3厂火电机组	plant-03	
+10	unit-03-hydro	3厂水电机组	plant-03	
+11	unit-03-wind	3厂风电机组	plant-03	
+12	unit-03-solar	3厂光伏机组	plant-03	

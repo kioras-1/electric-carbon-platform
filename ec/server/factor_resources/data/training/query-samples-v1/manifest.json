@@ -1,0 +1,96 @@
+{
+  "bert_assets_loaded": false,
+  "bundle_id": "query-samples-v1",
+  "bundle_version": 1,
+  "candidate_pairs": 39330,
+  "candidate_set_count": 294,
+  "contract_version": "1.0",
+  "dataset_id": "factor-demo-v1",
+  "dataset_sha256": "b86b64187c93c12b2bea71d46993bdbe3ae4553f3acb36d16fff1a3b52a3804c",
+  "dataset_version": 1,
+  "files": {
+    "candidates.jsonl": "16a0f0b689d8dbc5bfd70042138577ad4ce499e30bdb8584a1f9b09dba17abeb",
+    "labels.jsonl": "10f51d117224eb56bc81112c1acc2c9591ac78e0fea7fa49964b52291168c8ed",
+    "queries.jsonl": "e5ada287cca45690b010eb5b954e4618f090f10f8dec4f9f1a40f5ad97987b41",
+    "split-manifest.json": "06c70183326bb6d95113f6d167665090510bbe739a7572a6e3318a55e90187a0"
+  },
+  "forbidden_model_inputs": [
+    "labels",
+    "target_distribution",
+    "positive_entity_ids",
+    "negative_entity_ids",
+    "evidence",
+    "split",
+    "sample_id",
+    "query_group_id",
+    "template_id",
+    "candidate_set_id",
+    "candidate.provenance",
+    "candidate.entity_id",
+    "candidate.entity_name"
+  ],
+  "frozen": true,
+  "model_input_whitelist": [
+    "query_text",
+    "candidate.features.path_text",
+    "candidate.features.context_texts",
+    "candidate.features.candidate_kind",
+    "candidate.features.path_hops"
+  ],
+  "model_ready": false,
+  "model_trained": false,
+  "query_group_count": 630,
+  "sample_count": 1710,
+  "source_code_sha256": {
+    "annotation.py": "94394a93f6541898e76dabe755dc36cdd6cd4b69fe400dc2fb6812bf2e0e27be",
+    "candidates.py": "a99c1f52f5d345d04e71d68b736a0c98733396a18bb26d4cc2ab01c7ccd2f098",
+    "queries.py": "806d13171605e25cc885437956e016109e029c900bf92d1dd16b788edb0efa64",
+    "samples.py": "52cc4176a1ab50791a31f20eb611fca4cf1bf71e3a8b719df8b764c686fa06e5"
+  },
+  "split_counts": {
+    "test": {
+      "candidate_pairs": 2070,
+      "candidate_sets": 42,
+      "negative_pairs": 1542,
+      "positive_pairs": 528,
+      "query_groups": 90,
+      "samples": 90
+    },
+    "train": {
+      "candidate_pairs": 33120,
+      "candidate_sets": 168,
+      "negative_pairs": 24336,
+      "positive_pairs": 8784,
+      "query_groups": 360,
+      "samples": 1440
+    },
+    "validation": {
+      "candidate_pairs": 4140,
+      "candidate_sets": 84,
+      "negative_pairs": 3036,
+      "positive_pairs": 1104,
+      "query_groups": 180,
+      "samples": 180
+    }
+  },
+  "supervision_source": "offline KG/record annotation, not a model prediction",
+  "target_semantics": "读取因子计算属性所需的原子机组或外部直接因子拥有者；地域、电厂、能源保留为候选上下文，避免重复求和",
+  "template_ids": [
+    "imperative",
+    "question",
+    "lookup",
+    "analysis",
+    "period_first",
+    "report"
+  ],
+  "templates": {
+    "analysis": "对{target}开展{grain}分析，给出{start}至{end}的{factor}。",
+    "imperative": "计算{target}在{start}至{end}的{factor}，以{grain}展示。",
+    "lookup": "请查询{target}的{factor}，时间从{start}到{end}，粒度为{grain}。",
+    "period_first": "在时间区间[{start}，{end})内，求{target}对应的{factor}，按{grain}汇总。",
+    "question": "{start}到{end}，{target}的{factor}是多少？按{grain}查询。",
+    "report": "针对{target}，输出{start}至{end}期间的{factor}，采用{grain}结果。"
+  },
+  "tokenized": false,
+  "training_contract_sha256": "88ac246330aa2f080902a87772f36d87f44e591670fe15ac5aa4fdf9b5f033e1"
+}

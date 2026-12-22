@@ -1,0 +1,111 @@
+{
+  "version": "query-training-contract-v1",
+  "stage": 3,
+  "dataset_id": "factor-demo-v1",
+  "dataset_version": 1,
+  "bundle_id": "query-samples-v1",
+  "query_target": "指定区域/电厂在指定时段的直接、平均或两种因子",
+  "label_task": "图谱计算属性拥有者集合检索：本地原子机组 + 有正调入时所需外部来源机组或外部直接因子实体",
+  "non_operand_context": "地域、父电厂和能源节点保留候选上下文；标为非变量拥有者不等于与问题无关",
+  "local_zero_generation_policy": "本地机组即使零发电也保留为必要覆盖实体，不按数值提前筛除",
+  "candidate_policy": {
+    "count": 23,
+    "topic_excluded": true,
+    "scope": "全部其余合法实体，顺序按候选集ID和实体ID摘要确定，不按标签排序",
+    "paths": "优先一/两跳候选，显式拓扑扩展保证城市/调入来源的深层机组可达；能源节点只做终点，不作为跨区域捷径",
+    "direction": "每步保留实际关系与正/逆遍历方向",
+    "endpoint": "模型路径文本以 [候选实体] 屏蔽候选终点名称；ID和名称只作关联与展示元数据",
+    "context": "排除路径边后的候选邻接关系；调入关系仅带查询窗口内原始电量正/零状态及对应记录引用",
+    "factor_type_independent": true,
+    "no_neural_scores": true
+  },
+  "supported_query_forms": {
+    "regions": [
+      "direct",
+      "average",
+      "both"
+    ],
+    "plants": [
+      "direct"
+    ],
+    "external_regions": "只作来源，不作交互查询目标",
+    "granularities": [
+      "hour",
+      "day",
+      "interval"
+    ],
+    "window_examples": "每日 0/6/12/18 时的一小时、完整自然日、9时至15时区间"
+  },
+  "split": {
+    "train": {
+      "days": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "template_families": [
+        "imperative",
+        "question",
+        "lookup",
+        "analysis"
+      ],
+      "samples": 1440
+    },
+    "validation": {
+      "days": [
+        4,
+        5
+      ],
+      "template_families": [
+        "period_first"
+      ],
+      "samples": 180
+    },
+    "test": {
+      "days": [
+        6
+      ],
+      "template_families": [
+        "report"
+      ],
+      "samples": 90
+    },
+    "rules": [
+      "语义改写组不跨集",
+      "日期窗口不重叠",
+      "模板族不交叠",
+      "监督引用的时序记录不跨集",
+      "图谱、实体词表及部分标签集合共享，不能声称未知实体或跨图泛化"
+    ]
+  },
+  "files": {
+    "queries.jsonl": "查询表达与候选集引用；无标签",
+    "candidates.jsonl": "候选路径、上下文与来源；无正负标签或模型得分",
+    "labels.jsonl": "每个语义查询的正负实体、概率分布及记录依据，仅供训练/验收",
+    "split-manifest.json": "冻结日期、模板、查询组和样本ID归属",
+    "manifest.json": "来源图谱摘要、程序摘要、文件摘要和数量"
+  },
+  "target_distribution": "对每个查询的正实体均匀分配概率，负实体为0，总和为1；供后续KL训练使用",
+  "model_input_whitelist": [
+    "query_text",
+    "candidate.features.path_text",
+    "candidate.features.context_texts",
+    "candidate.features.candidate_kind",
+    "candidate.features.path_hops"
+  ],
+  "not_model_inputs": [
+    "split",
+    "template_id",
+    "sample_id",
+    "query_group_id",
+    "candidate_set_id",
+    "candidate.entity_id",
+    "candidate.entity_name",
+    "candidate.provenance",
+    "labels",
+    "evidence",
+    "target_distribution"
+  ],
+  "scope_limit": "本阶段不下载BERT、不分词编码、不训练、不输出模型检索结果或因子数值；规则仅用于构造离线监督，不能在模型推理时充当预测"
+}

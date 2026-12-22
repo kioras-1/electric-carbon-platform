@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户管理 - 基于知识图谱的电碳核算系统</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/style.css?v=20260530-layout">
+    <style>
+        .user-table {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .role-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .role-admin {
+            background: #e8f7ff;
+            color: #075985;
+            border: 1px solid #bae6fd;
+        }
+        
+        .role-user {
+            background: #e3e8f0;
+            color: #333;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .action-buttons button {
+            padding: 6px 12px;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .btn-approve {
+            background: #ecfdf5;
+            color: #047857;
+            border-color: #a7f3d0;
+        }
+        
+        .btn-approve:hover {
+            background: #d1fae5;
+            border-color: #6ee7b7;
+        }
+        
+        .btn-reject {
+            background: #fff7ed;
+            color: #c2410c;
+            border-color: #fed7aa;
+        }
+        
+        .btn-reject:hover {
+            background: #ffedd5;
+            border-color: #fdba74;
+        }
+        
+        .btn-role {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border-color: #bfdbfe;
+        }
+        
+        .btn-role:hover {
+            background: #dbeafe;
+            border-color: #93c5fd;
+        }
+
+        .btn-delete {
+            background: #fef2f2;
+            color: #b91c1c;
+            border-color: #fecaca;
+        }
+
+        .btn-delete:hover {
+            background: #fee2e2;
+            border-color: #fca5a5;
+        }
+        
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: #ffffff !important;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            text-align: center;
+            border: 1px solid #d7e8ee;
+        }
+
+        .stat-card::before {
+            display: none !important;
+        }
+        
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2563eb;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .page-header h1 {
+            background: none;
+            -webkit-text-fill-color: initial;
+            color: #123346;
+        }
+
+        .page-header h1 .header-icon {
+            display: none;
+        }
+
+        .nav-brand {
+            background: none;
+            -webkit-text-fill-color: initial;
+            color: #16445d;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: #e8f7ff;
+            color: #075985;
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1>用户管理</h1>
+            <div class="header-actions">
+                <button class="profile-btn" onclick="window.location.href='dashboard.html'">返回主页</button>
+                <button class="logout-btn" id="logoutBtn">退出登录</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要内容 -->
+    <div class="container admin-workbench">
+        <!-- 统计卡片 -->
+        <div class="stats-cards">
+            <div class="stat-card">
+                <div class="stat-label">总用户数</div>
+                <div class="stat-number" id="totalUsers">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">待审核</div>
+                <div class="stat-number" id="pendingUsers" style="color: #f39c12;">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">已批准</div>
+                <div class="stat-number" id="approvedUsers" style="color: #28a745;">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">已拒绝</div>
+                <div class="stat-number" id="rejectedUsers" style="color: #dc3545;">0</div>
+            </div>
+        </div>
+
+        <!-- 用户列表 -->
+        <div class="user-table">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead style="background: #f8f9fa;">
+                        <tr>
+                            <th>邮箱</th>
+                            <th>用户名</th>
+                            <th>角色</th>
+                            <th>状态</th>
+                            <th>注册时间</th>
+                            <th>审核信息</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="userTableBody">
+                        <tr>
+                            <td colspan="7" class="text-center py-5">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="sr-only">加载中...</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/bootstrap.bundle.min.js"></script>
+        <script src="js/runtime-config.js"></script>
+    <script src="js/app-config.js?v=20260529-api-origin"></script>
+<script src="js/user-management.js?v=20251207"></script>
+</body>
+</html>
+

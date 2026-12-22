@@ -1,0 +1,104 @@
+{
+  "contract_version": "1.0",
+  "scope_id": "factor-simulation-v1",
+  "patent": "一种知识图谱引导的高时空分辨率电力碳排放因子计算方法",
+  "implementation": "工程轻量化方案，保留主要学习模型与公式图；非完整原算法复刻",
+  "source_policy": {
+    "business_source": "versioned knowledge graph plus linked temporal attributes",
+    "user_upload": false,
+    "query_only_input": true,
+    "initial_source_type": "simulation",
+    "no_live_A2_dependency": true,
+    "no_live_patent1_dependency": true
+  },
+  "boundary": {
+    "id": "simulation-generation-co2-v1",
+    "quantity": "CO2",
+    "mass_unit": "kgCO2",
+    "energy_unit": "kWh",
+    "factor_unit": "kgCO2/kWh",
+    "description": "仿真发电 CO2 核算口径；直接表示本地发电汇总，平均表示加入区域外部电力后的加权结果",
+    "excluded": [
+      "煤炭运输排放",
+      "灰渣处理排放",
+      "全生命周期排放",
+      "线损修正",
+      "热电联产分摊",
+      "复杂双向交换与转供追踪"
+    ],
+    "provenance": "所有参数与记录均须标明仿真；不是官方电网因子",
+    "co2e_policy": "CO2e 记录不得静默改名或转换为 CO2，来源边界不同则拒绝混合"
+  },
+  "planned_scope": {
+    "local_regions": 3,
+    "plants": 3,
+    "units": 12,
+    "external_supply_regions": 1,
+    "parent_city": 1,
+    "hours": 168,
+    "unit_period_records": 2016,
+    "period_start": "2026-01-01T00:00:00+08:00",
+    "period_end": "2026-01-08T00:00:00+08:00",
+    "note": "第二阶段已建立本范围内的独立仿真数据；仍不是实测记录或已训练模型输出"
+  },
+  "entity_kinds": [
+    "region",
+    "plant",
+    "unit",
+    "energy"
+  ],
+  "region_levels": [
+    "city",
+    "district",
+    "external"
+  ],
+  "relation_types": [
+    "BELONGS_TO",
+    "HAS_UNIT",
+    "USES_ENERGY",
+    "IMPORTS_FROM"
+  ],
+  "existing_mapping_policy": "保留现有 plant/unit/energy ID；原 region-01 可映射为父城市，新增分区和外部区域；映射必须显式记录",
+  "temporal_policy": {
+    "timezone": "+08:00",
+    "interval": "[start,end)",
+    "base_resolution": "hour",
+    "query_granularities": [
+      "hour",
+      "day",
+      "interval"
+    ],
+    "month_query": "首版 7 天不提供完整月结果",
+    "total_aggregation": "sum nonoverlapping generation and CO2 records",
+    "factor_aggregation": "sum CO2 / sum energy; never arithmetic mean of factors",
+    "partial_interval": "首版只接受整点，无插值",
+    "missing_required_data": "failed with missing fields and coverage; no silent zero fill",
+    "estimated_data": "首版不进行邻近时段补值或粗粒度下采样估算"
+  },
+  "flow_policy": {
+    "direction": "source_region -> target_region, energy_kwh >= 0",
+    "kg_edge": "target_region IMPORTS_FROM source_region",
+    "internal_flow": "aggregating a parent region excludes transfers whose source and target are both descendants",
+    "import_factor": "same-window source direct factor, computed from source data or explicitly versioned external factor observation",
+    "recursion": "do not recursively feed source average factors; unsupported transit/circular allocation is rejected"
+  },
+  "aggregation_policy": {
+    "atomic_level": "unit",
+    "deduplicate": "a unit-period counted once; plant/region totals are derived, not added again",
+    "model_completeness": "必需实体覆盖检查未通过时拒绝完整因子计算，不用隐藏规则答案冒充模型命中"
+  },
+  "zero_policy": {
+    "direct_denominator_zero": "direct factor null with ZERO_LOCAL_GENERATION, never zero or infinity",
+    "average_denominator_zero": "average factor null/error ZERO_TOTAL_SUPPLY",
+    "import_only": "local zero may yield a valid average when imports > 0; status must disclose local direct undefined"
+  },
+  "numeric_tolerance": {
+    "comparison": "abs(actual-reference) <= abs_tolerance + rel_tolerance*abs(reference)",
+    "mass_abs_kg": 1e-06,
+    "energy_abs_kwh": 1e-06,
+    "factor_abs_kg_per_kwh": 1e-08,
+    "relative": 1e-09,
+    "rounding": "full precision during execution; round only display/export presentation"
+  },
+  "dataset_schema_revision": 2
+}

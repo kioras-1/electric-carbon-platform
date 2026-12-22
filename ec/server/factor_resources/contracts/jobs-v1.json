@@ -1,0 +1,48 @@
+{
+  "contract_version": "jobs-v1",
+  "stage": 7,
+  "storage": "data/jobs.sqlite3",
+  "input_source": "versioned knowledge graph only",
+  "uploads": false,
+  "states": [
+    "queued",
+    "running",
+    "succeeded",
+    "failed",
+    "cancelled",
+    "interrupted"
+  ],
+  "stages": [
+    "retrieval",
+    "attributes",
+    "calculation"
+  ],
+  "concurrency": 1,
+  "idempotency": "owner + Idempotency-Key; conflicting normalized query returns409",
+  "ownership": "server identity only; owner/admin read/cancel/export",
+  "snapshots": [
+    "full KG dataset",
+    "normalized query",
+    "formula catalog",
+    "model manifest and resource hashes",
+    "retrieval",
+    "attributes",
+    "calculation",
+    "published result"
+  ],
+  "recovery": {
+    "automatic_states": [
+      "running",
+      "interrupted"
+    ],
+    "max_recoveries": 3,
+    "restart_from": "retrieval with pinned input",
+    "terminal_history_immutable": true,
+    "missing_or_changed_resources": "failed RESOURCE_VERSION_CHANGED"
+  },
+  "cancel": "durable intent checked at stage boundaries and atomic result commit; no force-interrupt inside a Torch operator",
+  "undefined_factor": "failed FACTOR_UNDEFINED, calculation snapshot retained, no full successful result",
+  "lifecycle": "launcher binds port then manager.start(); host must call explicit start/stop; one OS process lock per data directory",
+  "formula_version": "factor-formulas-v2",
+  "model_version": "factor-model-v1"
+}

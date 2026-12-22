@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>动态贝叶斯网</title>
+  <link rel="stylesheet" href="css/style.css?v=20260530-layout">
+  <script src="vendor/d3.v7.min.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <h1>动态贝叶斯网局部结构</h1>
+      <div class="header-actions">
+        <button class="back-btn" onclick="window.location.href='electric-portrait-overview.html'">返回总览</button>
+        <button class="logout-btn" onclick="localStorage.removeItem('token');window.location.href='index.html'">退出登录</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container">
+      <div class="action-bar" style="margin-bottom:12px;padding:12px 16px;">
+        <div class="action-left">
+          <select id="relationFilter" class="form-select" style="min-width:200px;">
+            <option value="intra">片内关系</option>
+            <option value="inter">片间关系</option>
+            <option value="all" selected>全部</option>
+          </select>
+          <select id="topN" class="form-select" style="min-width:140px;margin-left:10px;">
+            <option value="3">Top3</option>
+            <option value="5" selected>Top5</option>
+            <option value="8">Top8</option>
+          </select>
+        </div>
+        <div class="action-right">
+          <span id="hint">选择边/节点查看参数详情</span>
+        </div>
+      </div>
+      <div class="system-message" style="margin-bottom:12px;">
+        说明：当前展示的是贝叶斯网的一小部分（局部结构），聚焦核心属性及相邻时序关系；完整网络请在主系统中查看。
+      </div>
+      <div id="dbn-container" style="height:520px;background:#fff;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.08);"></div>
+      <div class="calculation-card" style="margin-top:20px;">
+        <h3>参数详情</h3>
+        <div id="param-detail"></div>
+      </div>
+    </div>
+  </main>
+
+      <script src="js/runtime-config.js"></script>
+    <script src="js/app-config.js?v=20260529-api-origin"></script>
+<script src="js/electric-portrait.js"></script>
+  <script>
+    function renderDbn(data) {
+      const container = document.getElementById('dbn-container');
+      container.innerHTML = '';
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+      const svg = d3.select(container).append('svg').attr('width', width).attr('height', height);
+      const gRoot = svg.append('g');
+
+      const nodes = data.nodes.map(n => ({ ...n }));
+      let edges = (data.edges || []).filter(e => data.relation === 'all' ? true : e.type === data.relation);
+      if (!edges.length) {
+        d3.select(container).append('div').style('padding','16px').style('color','#666').text('当前筛选无关联边，请调整筛选条件或降低 TopN');
+        return;
+      }
+      edges = edges.sort((a,b) => b.weight - a.weight).slice(0, parseInt(document.getElementById('topN').value, 10));
+
+      const simulation = d3.forceSimulation(nodes.length ? nodes : [{id:'placeholder', x: width/2, y: height/2}])
+        .force('link', d3.forceLink(edges).id(d => d.id).distance(150))
+        .force('charge', d3.forceManyBody().strength(-300))
+        .force('center', d3.forceCenter(width / 2, height / 2));
+
+      const link = gRoot.append('g').selectAll('line').data(edges).enter().append('line')
+        .attr('stroke', d => d.type === 'inter' ? '#f39c12' : '#667eea')
+        .attr('stroke-width', d => 1 + d.weight * 3)
+        .attr('marker-end', d => d.type === 'inter' ? 'url(#arrow)' : null);
+
+      svg.append('defs').append('marker')
+        .attr('id', 'arrow')
+        .attr('viewBox', '0 0 10 10')
+        .attr('refX', 8)
+        .attr('refY', 5)
+        .attr('markerWidth', 6)
+        .attr('markerHeight', 6)
+        .attr('orient', 'auto-start-reverse')
+        .append('path')
+        .attr('d', 'M 0 0 L 10 5 L 0 10 z')
+        .attr('fill', '#f39c12');
+
+      const node = gRoot.append('g').selectAll('circle').data(nodes).enter().append('circle')
+        .attr('r', d => 8 + d.size / 4)
+        .attr('fill', '#00d2ff')
+        .attr('stroke', '#333')
+        .attr('stroke-width', 1)
+        .call(d3.drag()
+          .on('start', (event, d) => { if (!event.active) simulation.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; })
+          .on('drag', (event, d) => { d.fx = event.x; d.fy = event.y; })
+          .on('end', (event, d) => { if (!event.active) simulation.alphaTarget(0); d.fx = null; d.fy = null; }));
+
+      const labels = gRoot.append('g').selectAll('text').data(nodes).enter().append('text')
+        .text(d => d.name)
+        .attr('font-size', '12px')
+        .attr('fill', '#333');
+
+      node.on('mouseover', (e, d) => {
+        const id = d.id;
+        const outEdges = edges.filter(l => (l.source.id || l.source) === id);
+        const inEdges = edges.filter(l => (l.target.id || l.target) === id);
+        const degreeIn = inEdges.length;
+        const degreeOut = outEdges.length;
+        const topAssoc = outEdges.concat(inEdges).sort((a,b) => b.weight - a.weight).slice(0,3)
+          .map(l => `${l.source.id || l.source}→${l.target.id || l.target}（${Math.round(l.weight*100)}%）`).join('，');
+        document.getElementById('param-detail').innerHTML = `
+          <div><strong>节点：</strong>${d.name}</div>
+          <div><strong>重要性：</strong>${d.size}</div>
+          <div><strong>入度/出度：</strong>${degreeIn} / ${degreeOut}</div>
+          <div><strong>关联TopN：</strong>${topAssoc || '—'}</div>
+          <div><strong>示例条件概率：</strong>${outEdges.length ? `P(${outEdges[0].target.id || outEdges[0].target} | ${id}) ≈ ${Math.round(outEdges[0].weight*100)}%` : '—'}</div>
+        `;
+      });
+      link.on('mouseover', (e, d) => {
+        const relationText = d.type === 'inter' ? '片间（时序转移）' : '片内（属性依赖）';
+        const probText = d.type === 'inter' ? '转移概率' : '条件概率';
+        document.getElementById('param-detail').innerHTML = `
+          <div><strong>关系类型：</strong>${relationText}</div>
+          <div><strong>边：</strong>${d.source.id || d.source} → ${d.target.id || d.target}</div>
+          <div><strong>${probText}：</strong>${Math.round(d.weight * 100)}%</div>
+          <div><strong>说明：</strong>${d.type === 'inter' ? '反映t到t+1的时序影响强度' : '反映属性之间的依赖强度'}</div>
+        `;
+      });
+
+      simulation.on('tick', () => {
+        link.attr('x1', d => d.source.x)
+            .attr('y1', d => d.source.y)
+            .attr('x2', d => d.target.x)
+            .attr('y2', d => d.target.y);
+        node.attr('cx', d => d.x).attr('cy', d => d.y);
+        labels.attr('x', d => d.x + 10).attr('y', d => d.y + 4);
+      });
+
+      svg.call(d3.zoom().scaleExtent([0.5, 3]).on('zoom', (event) => {
+        gRoot.attr('transform', event.transform);
+      }));
+    }
+
+    async function refresh() {
+      if (!EP.checkLogin()) return;
+      const relation = document.getElementById('relationFilter').value;
+      const topN = parseInt(document.getElementById('topN').value, 10);
+      const data = await EP.dbn(topN, relation);
+      renderDbn(data);
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('relationFilter').addEventListener('change', refresh);
+      document.getElementById('topN').addEventListener('change', refresh);
+      refresh();
+    });
+  </script>
+</body>
+</html>
+      node.on('click', (e, d) => {
+        document.getElementById('param-detail').textContent = `节点：${d.name}（重要性 ${d.size}）`;
+        link.attr('stroke', l => (l.source.id === d.id || l.target.id === d.id) ? '#ff4d4f' : (l.type === 'inter' ? '#f39c12' : '#667eea'))
+            .attr('stroke-width', l => (l.source.id === d.id || l.target.id === d.id) ? 4 : (1 + l.weight * 3));
+      });
+

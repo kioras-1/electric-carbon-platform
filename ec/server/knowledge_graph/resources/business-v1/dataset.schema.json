@@ -1,0 +1,1634 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:diantanxitong:unified-business-kg:v1",
+  "title": "C2统一业务知识图谱契约（阶段2，不是生产发布接口）",
+  "type": "object",
+  "properties": {
+    "contract_version": {
+      "const": "unified-business-kg-v1.0"
+    },
+    "dataset_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+    },
+    "dataset_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "enum": [
+        "candidate",
+        "contract_validated"
+      ]
+    },
+    "timezone": {
+      "const": "Asia/Shanghai"
+    },
+    "legacy_metadata": {
+      "type": "object"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence"
+      }
+    },
+    "boundaries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/boundary"
+      }
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entity"
+      }
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/relation"
+      }
+    },
+    "legacy_bindings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/binding"
+      }
+    },
+    "extracted_claims": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/claim"
+      }
+    },
+    "capacity_records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/capacity"
+      }
+    },
+    "demand_records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/demand"
+      }
+    },
+    "generation_records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/generation"
+      }
+    },
+    "fuel_records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/fuel"
+      }
+    },
+    "transfer_records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/transfer"
+      }
+    },
+    "external_factor_records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/external_factor"
+      }
+    },
+    "emission_parameter_records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/emission_parameter"
+      }
+    },
+    "fuel_inventory": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/fuel_inventory"
+      }
+    },
+    "scope_declarations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/scope_declaration"
+      }
+    },
+    "use_cases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/use_case"
+      }
+    }
+  },
+  "required": [
+    "contract_version",
+    "dataset_id",
+    "dataset_version",
+    "status",
+    "timezone",
+    "legacy_metadata",
+    "sources",
+    "evidence",
+    "boundaries",
+    "entities",
+    "relations",
+    "legacy_bindings",
+    "extracted_claims",
+    "capacity_records",
+    "demand_records",
+    "generation_records",
+    "fuel_records",
+    "transfer_records",
+    "external_factor_records",
+    "emission_parameter_records",
+    "fuel_inventory",
+    "scope_declarations",
+    "use_cases"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+    },
+    "hour": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:00:00\\+08:00$"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "kind": {
+          "enum": [
+            "document",
+            "manual",
+            "generated",
+            "legacy"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "data_nature": {
+          "enum": [
+            "observed",
+            "simulated",
+            "unknown",
+            "mixed"
+          ]
+        },
+        "filename": {
+          "type": "string",
+          "minLength": 1
+        },
+        "origin": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "title",
+        "sha256",
+        "data_nature"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "source_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "locator_type": {
+          "enum": [
+            "document_cell",
+            "document_text",
+            "legacy_path",
+            "generation_rule",
+            "manual_note"
+          ]
+        },
+        "locator": {
+          "type": "object",
+          "properties": {
+            "page": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "table": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "row": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rule": {
+              "type": "string",
+              "minLength": 1
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "source_id",
+        "locator_type",
+        "locator"
+      ],
+      "additionalProperties": false
+    },
+    "entity": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "region",
+            "plant",
+            "unit",
+            "energy",
+            "fuel",
+            "indicator",
+            "concept",
+            "unresolved"
+          ]
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+          }
+        },
+        "region_level": {
+          "enum": [
+            "city",
+            "district",
+            "external"
+          ]
+        },
+        "energy_type": {
+          "enum": [
+            "thermal",
+            "hydro",
+            "wind",
+            "solar"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "aliases",
+        "evidence_ids"
+      ],
+      "additionalProperties": false
+    },
+    "relation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "source_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "target_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "relation": {
+          "enum": [
+            "BELONGS_TO",
+            "HAS_UNIT",
+            "USES_ENERGY",
+            "USES_FUEL",
+            "IMPORTS_FROM",
+            "RELATED_TO"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+          }
+        },
+        "valid_from": {
+          "$ref": "#/$defs/hour"
+        },
+        "valid_to": {
+          "$ref": "#/$defs/hour"
+        }
+      },
+      "required": [
+        "id",
+        "source_id",
+        "target_id",
+        "relation",
+        "evidence_ids"
+      ],
+      "additionalProperties": false
+    },
+    "boundary": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "gas": {
+          "enum": [
+            "CO2",
+            "CO2e"
+          ]
+        },
+        "scope": {
+          "enum": [
+            "generation_direct",
+            "dispatch_comparable"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "gas",
+        "scope",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "binding": {
+      "type": "object",
+      "properties": {
+        "namespace": {
+          "enum": [
+            "dispatch_v1",
+            "factor_v1",
+            "member_dataset"
+          ]
+        },
+        "external_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entity_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "status": {
+          "enum": [
+            "confirmed",
+            "unresolved"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+          }
+        },
+        "external_dataset_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "namespace",
+        "external_dataset_id",
+        "external_id",
+        "entity_id",
+        "status",
+        "evidence_ids"
+      ],
+      "additionalProperties": false
+    },
+    "claim": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "subject_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "predicate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "raw_value": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "raw_unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+          }
+        },
+        "resolution_status": {
+          "enum": [
+            "unresolved",
+            "mapped",
+            "conflicting"
+          ]
+        },
+        "missing_fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "entity_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "proposed_field": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "subject_name",
+        "predicate",
+        "raw_value",
+        "raw_unit",
+        "evidence_ids",
+        "resolution_status",
+        "missing_fields"
+      ],
+      "additionalProperties": false
+    },
+    "capacity": {
+      "type": "object",
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "entity_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "time_start": {
+          "$ref": "#/$defs/hour"
+        },
+        "time_end": {
+          "$ref": "#/$defs/hour"
+        },
+        "boundary_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "source_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+          }
+        },
+        "value_origin": {
+          "enum": [
+            "document_extract",
+            "manual_entry",
+            "rule_generated",
+            "legacy_import"
+          ]
+        },
+        "entity_kind": {
+          "enum": [
+            "unit",
+            "plant"
+          ]
+        },
+        "min_energy_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_energy_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "energy_unit": {
+          "const": "kWh"
+        },
+        "capacity_basis": {
+          "enum": [
+            "available_energy",
+            "capacity_reference"
+          ]
+        },
+        "measurement_role": {
+          "enum": [
+            "availability",
+            "reference"
+          ]
+        },
+        "normalizations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1
+              },
+              "raw_value": {
+                "type": "number"
+              },
+              "raw_unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "canonical_value": {
+                "type": "number"
+              },
+              "canonical_unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "operation": {
+                "enum": [
+                  "unit_scale"
+                ]
+              },
+              "multiplier": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "evidence_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+              }
+            },
+            "required": [
+              "field",
+              "raw_value",
+              "raw_unit",
+              "canonical_value",
+              "canonical_unit",
+              "operation",
+              "multiplier",
+              "evidence_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "record_id",
+        "entity_id",
+        "time_start",
+        "time_end",
+        "boundary_id",
+        "source_id",
+        "evidence_ids",
+        "value_origin",
+        "entity_kind",
+        "min_energy_kwh",
+        "max_energy_kwh",
+        "energy_unit",
+        "capacity_basis",
+        "measurement_role"
+      ],
+      "additionalProperties": false
+    },
+    "demand": {
+      "type": "object",
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "entity_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "time_start": {
+          "$ref": "#/$defs/hour"
+        },
+        "time_end": {
+          "$ref": "#/$defs/hour"
+        },
+        "boundary_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "source_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+          }
+        },
+        "value_origin": {
+          "enum": [
+            "document_extract",
+            "manual_entry",
+            "rule_generated",
+            "legacy_import"
+          ]
+        },
+        "demand_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "energy_unit": {
+          "const": "kWh"
+        },
+        "measurement_role": {
+          "const": "demand"
+        },
+        "normalizations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1
+              },
+              "raw_value": {
+                "type": "number"
+              },
+              "raw_unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "canonical_value": {
+                "type": "number"
+              },
+              "canonical_unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "operation": {
+                "enum": [
+                  "unit_scale"
+                ]
+              },
+              "multiplier": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "evidence_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+              }
+            },
+            "required": [
+              "field",
+              "raw_value",
+              "raw_unit",
+              "canonical_value",
+              "canonical_unit",
+              "operation",
+              "multiplier",
+              "evidence_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "record_id",
+        "entity_id",
+        "time_start",
+        "time_end",
+        "boundary_id",
+        "source_id",
+        "evidence_ids",
+        "value_origin",
+        "demand_kwh",
+        "energy_unit",
+        "measurement_role"
+      ],
+      "additionalProperties": false
+    },
+    "generation": {
+      "type": "object",
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "entity_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "time_start": {
+          "$ref": "#/$defs/hour"
+        },
+        "time_end": {
+          "$ref": "#/$defs/hour"
+        },
+        "boundary_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "source_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+          }
+        },
+        "value_origin": {
+          "enum": [
+            "document_extract",
+            "manual_entry",
+            "rule_generated",
+            "legacy_import"
+          ]
+        },
+        "aggregation_level": {
+          "enum": [
+            "unit",
+            "plant",
+            "region"
+          ]
+        },
+        "generation_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "energy_unit": {
+          "const": "kWh"
+        },
+        "measurement_role": {
+          "enum": [
+            "observed",
+            "scenario",
+            "forecast"
+          ]
+        },
+        "emission_mode": {
+          "enum": [
+            "record",
+            "fuel",
+            "unresolved"
+          ]
+        },
+        "co2_kg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "co2_unit": {
+          "const": "kgCO2"
+        },
+        "capacity_record_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "normalizations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1
+              },
+              "raw_value": {
+                "type": "number"
+              },
+              "raw_unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "canonical_value": {
+                "type": "number"
+              },
+              "canonical_unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "operation": {
+                "enum": [
+                  "unit_scale"
+                ]
+              },
+              "multiplier": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "evidence_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+              }
+            },
+            "required": [
+              "field",
+              "raw_value",
+              "raw_unit",
+              "canonical_value",
+              "canonical_unit",
+              "operation",
+              "multiplier",
+              "evidence_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "record_id",
+        "entity_id",
+        "time_start",
+        "time_end",
+        "boundary_id",
+        "source_id",
+        "evidence_ids",
+        "value_origin",
+        "aggregation_level",
+        "generation_kwh",
+        "energy_unit",
+        "measurement_role",
+        "emission_mode",
+        "co2_unit",
+        "capacity_record_id"
+      ],
+      "additionalProperties": false
+    },
+    "fuel": {
+      "type": "object",
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "entity_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "time_start": {
+          "$ref": "#/$defs/hour"
+        },
+        "time_end": {
+          "$ref": "#/$defs/hour"
+        },
+        "boundary_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "source_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+          }
+        },
+        "value_origin": {
+          "enum": [
+            "document_extract",
+            "manual_entry",
+            "rule_generated",
+            "legacy_import"
+          ]
+        },
+        "fuel_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "fuel_mass_kg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "mass_unit": {
+          "const": "kg"
+        },
+        "carbon_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "oxidation_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "normalizations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1
+              },
+              "raw_value": {
+                "type": "number"
+              },
+              "raw_unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "canonical_value": {
+                "type": "number"
+              },
+              "canonical_unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "operation": {
+                "enum": [
+                  "unit_scale"
+                ]
+              },
+              "multiplier": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "evidence_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+              }
+            },
+            "required": [
+              "field",
+              "raw_value",
+              "raw_unit",
+              "canonical_value",
+              "canonical_unit",
+              "operation",
+              "multiplier",
+              "evidence_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "record_id",
+        "entity_id",
+        "time_start",
+        "time_end",
+        "boundary_id",
+        "source_id",
+        "evidence_ids",
+        "value_origin",
+        "fuel_id",
+        "fuel_mass_kg",
+        "mass_unit",
+        "carbon_fraction",
+        "oxidation_fraction"
+      ],
+      "additionalProperties": false
+    },
+    "transfer": {
+      "type": "object",
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "entity_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "time_start": {
+          "$ref": "#/$defs/hour"
+        },
+        "time_end": {
+          "$ref": "#/$defs/hour"
+        },
+        "boundary_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "source_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+          }
+        },
+        "value_origin": {
+          "enum": [
+            "document_extract",
+            "manual_entry",
+            "rule_generated",
+            "legacy_import"
+          ]
+        },
+        "source_region_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "target_region_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "energy_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "energy_unit": {
+          "const": "kWh"
+        },
+        "measurement_role": {
+          "enum": [
+            "observed",
+            "scenario",
+            "forecast"
+          ]
+        },
+        "normalizations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1
+              },
+              "raw_value": {
+                "type": "number"
+              },
+              "raw_unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "canonical_value": {
+                "type": "number"
+              },
+              "canonical_unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "operation": {
+                "enum": [
+                  "unit_scale"
+                ]
+              },
+              "multiplier": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "evidence_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+              }
+            },
+            "required": [
+              "field",
+              "raw_value",
+              "raw_unit",
+              "canonical_value",
+              "canonical_unit",
+              "operation",
+              "multiplier",
+              "evidence_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "record_id",
+        "entity_id",
+        "time_start",
+        "time_end",
+        "boundary_id",
+        "source_id",
+        "evidence_ids",
+        "value_origin",
+        "source_region_id",
+        "target_region_id",
+        "energy_kwh",
+        "energy_unit",
+        "measurement_role"
+      ],
+      "additionalProperties": false
+    },
+    "external_factor": {
+      "type": "object",
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "entity_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "time_start": {
+          "$ref": "#/$defs/hour"
+        },
+        "time_end": {
+          "$ref": "#/$defs/hour"
+        },
+        "boundary_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "source_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+          }
+        },
+        "value_origin": {
+          "enum": [
+            "document_extract",
+            "manual_entry",
+            "rule_generated",
+            "legacy_import"
+          ]
+        },
+        "direct_factor_kg_per_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "factor_unit": {
+          "const": "kgCO2/kWh"
+        },
+        "measurement_role": {
+          "enum": [
+            "observed",
+            "scenario",
+            "forecast"
+          ]
+        },
+        "normalizations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1
+              },
+              "raw_value": {
+                "type": "number"
+              },
+              "raw_unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "canonical_value": {
+                "type": "number"
+              },
+              "canonical_unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "operation": {
+                "enum": [
+                  "unit_scale"
+                ]
+              },
+              "multiplier": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "evidence_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+              }
+            },
+            "required": [
+              "field",
+              "raw_value",
+              "raw_unit",
+              "canonical_value",
+              "canonical_unit",
+              "operation",
+              "multiplier",
+              "evidence_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "record_id",
+        "entity_id",
+        "time_start",
+        "time_end",
+        "boundary_id",
+        "source_id",
+        "evidence_ids",
+        "value_origin",
+        "direct_factor_kg_per_kwh",
+        "factor_unit",
+        "measurement_role"
+      ],
+      "additionalProperties": false
+    },
+    "emission_parameter": {
+      "type": "object",
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "entity_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "time_start": {
+          "$ref": "#/$defs/hour"
+        },
+        "time_end": {
+          "$ref": "#/$defs/hour"
+        },
+        "boundary_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "source_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+          }
+        },
+        "value_origin": {
+          "enum": [
+            "document_extract",
+            "manual_entry",
+            "rule_generated",
+            "legacy_import"
+          ]
+        },
+        "model": {
+          "enum": [
+            "linear",
+            "thermal_nonlinear"
+          ]
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "alpha": {
+              "type": "number",
+              "minimum": 0
+            },
+            "beta": {
+              "type": "number",
+              "minimum": 0
+            },
+            "gamma": {
+              "type": "number",
+              "minimum": 0
+            },
+            "delta": {
+              "type": "number",
+              "minimum": 0
+            },
+            "epsilon": {
+              "type": "number",
+              "minimum": 0
+            },
+            "factor_kg_per_kwh": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "parameter_units": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "input_unit": {
+          "const": "kWh"
+        },
+        "output_unit": {
+          "const": "kgCO2e"
+        },
+        "normalizations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1
+              },
+              "raw_value": {
+                "type": "number"
+              },
+              "raw_unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "canonical_value": {
+                "type": "number"
+              },
+              "canonical_unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "operation": {
+                "enum": [
+                  "unit_scale"
+                ]
+              },
+              "multiplier": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "evidence_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+              }
+            },
+            "required": [
+              "field",
+              "raw_value",
+              "raw_unit",
+              "canonical_value",
+              "canonical_unit",
+              "operation",
+              "multiplier",
+              "evidence_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "record_id",
+        "entity_id",
+        "time_start",
+        "time_end",
+        "boundary_id",
+        "source_id",
+        "evidence_ids",
+        "value_origin",
+        "model",
+        "parameters",
+        "parameter_units",
+        "input_unit",
+        "output_unit"
+      ],
+      "additionalProperties": false
+    },
+    "fuel_inventory": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "unit_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "fuel_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+          }
+        },
+        "time_start": {
+          "$ref": "#/$defs/hour"
+        },
+        "time_end": {
+          "$ref": "#/$defs/hour"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "unit_id",
+        "fuel_ids",
+        "time_start",
+        "time_end",
+        "evidence_ids"
+      ],
+      "additionalProperties": false
+    },
+    "scope_declaration": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "scope_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "kind": {
+          "enum": [
+            "unit_inventory",
+            "incoming_link_inventory"
+          ]
+        },
+        "member_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+          }
+        },
+        "time_start": {
+          "$ref": "#/$defs/hour"
+        },
+        "time_end": {
+          "$ref": "#/$defs/hour"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "scope_id",
+        "kind",
+        "member_ids",
+        "time_start",
+        "time_end",
+        "evidence_ids"
+      ],
+      "additionalProperties": false
+    },
+    "use_case": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "profile": {
+          "enum": [
+            "dispatch",
+            "direct_factor",
+            "average_factor"
+          ]
+        },
+        "target_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "time_start": {
+          "$ref": "#/$defs/hour"
+        },
+        "time_end": {
+          "$ref": "#/$defs/hour"
+        },
+        "boundary_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+        },
+        "unit_order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:_-]{0,119}$"
+          }
+        },
+        "granularity": {
+          "enum": [
+            "hour",
+            "day",
+            "interval"
+          ]
+        },
+        "runtime_eligibility": {
+          "const": "not_assessed"
+        }
+      },
+      "required": [
+        "id",
+        "profile",
+        "target_id",
+        "time_start",
+        "time_end",
+        "boundary_id",
+        "granularity",
+        "runtime_eligibility"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

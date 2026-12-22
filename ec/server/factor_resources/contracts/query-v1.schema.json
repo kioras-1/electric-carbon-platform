@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:carbon-factor:query:1.0",
+  "title": "首版计算查询，只包含查询条件",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "dataset_id",
+    "dataset_version",
+    "target_id",
+    "target_type",
+    "time_start",
+    "time_end",
+    "factor_type",
+    "granularity",
+    "boundary_id"
+  ],
+  "properties": {
+    "dataset_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$"
+    },
+    "dataset_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "target_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$"
+    },
+    "target_type": {
+      "enum": [
+        "region",
+        "plant"
+      ]
+    },
+    "time_start": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "time_end": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "factor_type": {
+      "enum": [
+        "direct",
+        "average",
+        "both"
+      ]
+    },
+    "granularity": {
+      "enum": [
+        "hour",
+        "day",
+        "interval"
+      ]
+    },
+    "boundary_id": {
+      "const": "simulation-generation-co2-v1"
+    }
+  },
+  "x-semantic-rules": [
+    "time_start < time_end; query length <= 168 hours",
+    "all times are whole hours at +08:00; interval is [start,end)",
+    "day granularity must use midnight boundaries",
+    "plant target supports direct factor only",
+    "dataset coverage and entity existence checked in stage 2/5"
+  ]
+}

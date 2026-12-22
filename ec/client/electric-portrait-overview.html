@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用电画像 - 总览</title>
+  <link rel="stylesheet" href="css/style.css?v=20260530-layout">
+  <script src="js/runtime-config.js"></script>
+    <script src="js/app-config.js?v=20260529-api-origin"></script>
+  <script src="vendor/vis-network.min.js"></script>
+  <script src="vendor/chart.umd.min.js"></script>
+  <style>
+    .ydhxfx { padding: 0; }
+    .ydhxfx-container { width: 100%; margin: 0; background: white; border-radius: 10px; box-shadow: 0 10px 32px rgba(15,61,74,0.08); padding: clamp(16px, 1.5vw, 22px); }
+    .ydhxfx h1 { text-align: left; color: #333; margin-bottom: 8px; font-size: 20px; }
+    .ydhxfx .intro-title, .ydhxfx .subtitle { display: none; }
+    .ydhxfx .control-panel { background: #f5fbfc; padding: 14px; border-radius: 8px; border-left: 4px solid #0d9488; }
+    .ydhxfx .button-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .ydhxfx button { background: #dff7f4; color: #0f6670; border: 1px solid #9ed8d4; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+    .ydhxfx button:hover { background:#c8f0eb; }
+    .ydhxfx #message { color: #0f766e; margin-top: 8px; font-size: 13px; min-height: 20px; }
+    .ydhxfx #message.error { color: #e74c3c; }
+    .ydhxfx #message.success { color: #27ae60; }
+    .ydhxfx .field-select { min-width: 260px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; }
+    .ydhxfx .tab-container { display: flex; gap: 10px; margin: 16px 0; border-bottom: 2px solid #ecf0f1; }
+    .ydhxfx .tab { padding: 8px 14px; cursor: pointer; background: none; font-size: 13px; color: #666; border-bottom: 3px solid transparent; }
+    .ydhxfx .tab.active { color: #0f766e; border-bottom-color: #0d9488; }
+    .ydhxfx .tab-content { display: none; }
+    .ydhxfx .tab-content.active { display: block; }
+    .ydhxfx #network-graph { width: 100%; height: 420px; border: 1px solid #d4e4e8; border-radius: 7px; background: #fbfeff; }
+    .ydhxfx .chart-container { position: relative; width: 100%; height: 320px; margin-top: 12px; }
+    .ydhxfx .info-panel { background: #ecf0f1; padding: 12px; border-radius: 5px; margin-top: 10px; font-size: 13px; line-height: 1.6; }
+    .ydhxfx .legend-section { background: #f8fcfd; padding: 12px; border-radius: 5px; margin-bottom: 12px; border-left: 4px solid #0d9488; }
+    .main > .container { width: calc(100% - clamp(24px, 2vw, 40px)); max-width: none; }
+    @media (max-width: 760px) {
+      .ydhxfx .button-row { align-items: stretch; flex-direction: column; }
+      .ydhxfx .field-select, .ydhxfx #fileInput { width: 100% !important; min-width: 0; }
+      .ydhxfx .tab-container { overflow-x: auto; }
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <h1>用电画像 - 总览</h1>
+      <div class="header-actions">
+        <button class="back-btn" onclick="window.location.href='dashboard.html'">返回主页</button>
+        <button class="logout-btn" onclick="localStorage.removeItem('token');window.location.href='index.html'">退出登录</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container">
+      <div class="ydhxfx">
+        <div class="ydhxfx-container">
+          <div class="intro-title">用电画像分析系统</div>
+
+          <div class="control-panel">
+            <h2 style="font-size:16px;color:#333;margin-bottom:10px;">📥 用电数据上传与用电画像构建</h2>
+            <div class="button-row">
+              <input type="file" id="fileInput" accept=".csv" placeholder="选择CSV文件" style="width:280px;">
+              <button onclick="uploadFile()">📤 用电数据上传</button>
+              <select id="targetColumnSelect" class="field-select">
+                <option value="">上传后选择预测列</option>
+              </select>
+              <button onclick="buildModel()">🔨 用电画像构建</button>
+            </div>
+            <p id="message"></p>
+          </div>
+
+          <div class="tab-container">
+            <button class="tab active" onclick="switchTab(event, 'structure')">🕸️ 网络结构</button>
+            <button class="tab" onclick="switchTab(event, 'parameters')">📊 节点参数</button>
+            <button class="tab" onclick="switchTab(event, 'help')">❓ 用户帮助</button>
+          </div>
+
+          <div id="structure" class="tab-content active">
+            <div class="legend-section hidden">
+              <h3 style="font-size:14px;color:#333;margin-bottom:8px;">📊 图例 - 专利变量类型</h3>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#555;"><div style="width:20px;height:20px;border-radius:50%;background:#3498db;border:2px solid #ddd"></div><span>U: 用户属性</span></div>
+                <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#555;"><div style="width:20px;height:20px;border-radius:50%;background:#0e7490;border:2px solid #ddd"></div><span>L: 隐变量</span></div>
+                <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#555;"><div style="width:20px;height:20px;border-radius:50%;background:#0e7490;border:2px solid #ddd"></div><span>Z: 约减隐变量</span></div>
+                <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#555;"><div style="width:20px;height:20px;border-radius:50%;background:#27ae60;border:2px solid #ddd"></div><span>V: 用电属性</span></div>
+                <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#555;"><div style="width:20px;height:20px;border-radius:50%;background:#27ae60;border:2px solid #ddd"></div><span>W: 约减属性</span></div>
+                <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#555;"><div style="width:20px;height:20px;border-radius:50%;background:#b45309;border:2px solid #ddd"></div><span>Y: 用电量</span></div>
+              </div>
+            </div>
+            <div id="network-graph" class="hidden"></div>
+            <div class="info-panel">
+              <h3 style="margin-bottom:6px;">📋 当前结构信息</h3>
+              <p id="stepInfo">上传数据并点击"用电画像构建"后显示最终用电画像结构</p>
+            </div>
+          </div>
+
+          <div id="parameters" class="tab-content">
+            <div class="info-panel">
+              <h3 style="margin-bottom:6px;">📋 贝叶斯网络节点参数</h3>
+              <p id="parametersInfo">用电行为画像构建后显示参数信息</p>
+              <div id="parametersList" style="margin-top: 10px; max-height: 360px; overflow-y: auto; padding-right: 6px;"></div>
+            </div>
+          </div>
+
+          
+
+          <div id="help" class="tab-content">
+            <div class="info-panel">
+              <h3 style="margin-bottom:6px;">❓ 用户帮助</h3>
+              <ul>
+                <li>步骤1：上传CSV用电数据</li>
+                <li>步骤2：点击“🔨 用电画像构建”生成用电画像结构</li>
+                <li>步骤3：点击“📊 节点参数”可查看用电画像中节点参数</li>
+                <li>步骤4：在“用电量/电碳预测”模块查看预测结果</li>
+                <li>步骤5：在“异常用电根因分析”模块查看异常检测与根因分析</li>
+                <li>提示：未构建用电画像前不显示用电画像内部结构</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let chart;
+    let currentStructure = 'update';
+    let network;
+    let hasUploadedData = false;
+    let modelReady = false;
+    let localMode = false;
+    let localUploadMeta = null;
+    let localParametersData = null;
+
+    const COLOR_MAP = {
+      'user': '#3498db',
+      'hidden': '#0e7490',
+      'reduced_hidden': '#0e7490',
+      'power_attr': '#27ae60',
+      'reduced_power': '#27ae60',
+      'consumption': '#b45309',
+      'observed': '#27ae60'
+    };
+
+    function hideStructureUI() {
+      document.querySelector('.legend-section')?.classList.add('hidden');
+      document.getElementById('network-graph')?.classList.add('hidden');
+    }
+
+    function showStructureUI() {
+      document.querySelector('.legend-section')?.classList.remove('hidden');
+      document.getElementById('network-graph')?.classList.remove('hidden');
+    }
+
+    function getNodeType(label) {
+      const lower = label.toLowerCase();
+      const chinese = label;
+      if (/^U\d+$/.test(label) || chinese.includes('用户')) return 'user';
+      if (/^L\d+$/.test(label) || lower.includes('偏好') || chinese.includes('偏好')) return 'hidden';
+      if (/^Z\d+$/.test(label)) return 'reduced_hidden';
+      if (/^V\d+$/.test(label) || chinese.includes('电价') || chinese.includes('时间类型') || chinese.includes('天气') || chinese.includes('季节')) return 'power_attr';
+      if (/^W\d+$/.test(label)) return 'reduced_power';
+      if (/^Y($|\d+)/.test(label)) return 'consumption';
+      if (chinese.includes('用电量') || chinese.includes('电量')) return 'consumption';
+      if (lower.includes('target')) return 'consumption';
+      return 'observed';
+    }
+
+    function getNodeColor(node) {
+      const nodeType = node.type || getNodeType(node.label);
+      return COLOR_MAP[nodeType] || COLOR_MAP['observed'];
+    }
+
+    window.structures = { initial:{nodes:[],edges:[],title:"Loading..."}, reduced:{}, learned:{}, temporal:{}, update:{} };
+    const API_BASE_CANDIDATES = window.APP_CONFIG?.portraitOriginCandidates || [window.location.origin];
+    const targetColumnSelect = document.getElementById('targetColumnSelect');
+
+    async function apiFetchJson(endpoint, options = {}) {
+      const errors = [];
+      for (const base of API_BASE_CANDIDATES) {
+        const url = `${base}${endpoint}`;
+        try {
+          const response = await fetch(url, options);
+          if (!response.ok) {
+            errors.push(`${url} -> HTTP ${response.status}`);
+            continue;
+          }
+          return await response.json();
+        } catch (error) {
+          errors.push(`${url} -> ${error.message}`);
+        }
+      }
+      throw new Error(`无法连接后端服务，请确认后端已启动。尝试地址：${API_BASE_CANDIDATES.join(' , ')}`);
+    }
+
+    function parseCsvMeta(text) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length === 0) throw new Error('CSV内容为空');
+      const headers = lines[0].split(',').map((h, i) => h.trim() || (i === 0 ? 'timestamp' : `column_${i}`));
+      if (headers.length === 0) throw new Error('CSV表头为空');
+      return { columns: headers, records: Math.max(lines.length - 1, 0) };
+    }
+
+    function updateTargetColumnOptions(columns = [], numericColumns = []) {
+      const preferred = numericColumns.length ? numericColumns : columns;
+      targetColumnSelect.innerHTML = '<option value="">自动识别预测列</option>';
+      preferred.forEach(col => {
+        if (!col || col === 'timestamp') return;
+        const opt = document.createElement('option');
+        opt.value = col;
+        opt.textContent = col;
+        targetColumnSelect.appendChild(opt);
+      });
+      const auto = preferred.find(c => /^Client_/i.test(c)) || preferred.find(c => /power|usage|electric|用电|电量/i.test(c));
+      if (auto) targetColumnSelect.value = auto;
+    }
+
+    function buildLocalStructure(columns) {
+      const baseNodes = [{ id: 'user_profile', label: '用户画像' }];
+      const featureNodes = columns.slice(0, 8).map((name, i) => ({ id: `f_${i}`, label: name }));
+      const targetLabel = columns.find(c => c.includes('电') || c.toLowerCase().includes('power') || c.toLowerCase().includes('usage')) || '用电量';
+      const targetNode = { id: 'target_y', label: targetLabel };
+      const nodes = [...baseNodes, ...featureNodes, targetNode];
+      const edges = [];
+      featureNodes.forEach(n => {
+        edges.push({ source: 'user_profile', target: n.id, weight: 0.55 });
+        edges.push({ source: n.id, target: 'target_y', weight: 0.8 });
+      });
+      window.structures = {
+        initial: { nodes, edges, title: '本地结构（初始化）' },
+        reduced: { nodes, edges, title: '本地结构（约减）' },
+        learned: { nodes, edges, title: '本地结构（学习）' },
+        temporal: { nodes, edges, title: '本地结构（时序）' },
+        update: { nodes, edges, title: '本地结构（最终）' }
+      };
+    }
+
+    function buildLocalParameters(columns) {
+      const parameters = {};
+      columns.slice(0, 8).forEach((name, i) => {
+        parameters[name] = {
+          has_cpd: true,
+          parents: i === 0 ? ['用户画像'] : [columns[Math.max(0, i - 1)]],
+          cpd_info: {
+            evidence: i === 0 ? ['用户画像'] : [columns[Math.max(0, i - 1)]],
+            cardinality: 3,
+            values: {
+              low: [0.62, 0.28, 0.10],
+              mid: [0.25, 0.56, 0.19],
+              high: [0.08, 0.31, 0.61]
+            }
+          }
+        };
+      });
+      localParametersData = {
+        nodes_count: Object.keys(parameters).length + 2,
+        edges_count: Object.keys(parameters).length * 2,
+        parameters
+      };
+    }
+
+    async function uploadFile() {
+      const fileInput = document.getElementById('fileInput');
+      const file = fileInput.files[0];
+      if (!file) { setMessage('请选择文件', 'error'); return; }
+      const formData = new FormData();
+      formData.append('file', file);
+      try {
+        const data = await apiFetchJson('/api/upload', { method: 'POST', body: formData });
+        localMode = false;
+        localUploadMeta = null;
+        localParametersData = null;
+        if (data.error) { hasUploadedData = false; modelReady = false; hideStructureUI(); }
+        else { hasUploadedData = true; modelReady = false; hideStructureUI(); updateTargetColumnOptions(data.columns || [], data.numeric_columns || []); }
+        setMessage(data.message || data.error, data.error ? 'error' : 'success');
+      } catch (error) {
+        try {
+          const text = await file.text();
+          const meta = parseCsvMeta(text);
+          localMode = true;
+          localUploadMeta = { ...meta, fileName: file.name };
+          hasUploadedData = true;
+          modelReady = false;
+          hideStructureUI();
+          updateTargetColumnOptions(meta.columns, meta.columns.filter(c => c !== 'timestamp'));
+          setMessage(`CSV解析成功：${meta.records}条记录，${meta.columns.length}个字段`, 'success');
+        } catch (parseError) {
+          setMessage('上传失败: ' + error.message + '；本地解析失败: ' + parseError.message, 'error');
+        }
+      }
+    }
+
+    async function buildModel() {
+      if (!hasUploadedData) { setMessage('请先上传数据后再构建用电画像', 'error'); hideStructureUI(); return; }
+      try {
+        const targetColumn = targetColumnSelect.value;
+        const data = await apiFetchJson('/api/build_model', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ target_column: targetColumn }) });
+        localMode = false;
+        if (data.error) { modelReady = false; hideStructureUI(); setMessage(data.error, 'error'); }
+        else {
+          modelReady = true; showStructureUI(); setMessage(data.message || '模型构建成功', 'success');
+          setTimeout(() => { loadStructures(); loadParameters(); setTimeout(() => showStructure('update'), 300); }, 500);
+        }
+      } catch (error) {
+        if (localMode && localUploadMeta) {
+          buildLocalStructure(localUploadMeta.columns);
+          buildLocalParameters(localUploadMeta.columns);
+          modelReady = true;
+          showStructureUI();
+          setMessage('后端不可用，已基于本地CSV生成演示画像结构', 'success');
+          showStructure('update');
+          loadParameters();
+          return;
+        }
+        modelReady = false;
+        hideStructureUI();
+        setMessage('模型构建失败: ' + error.message, 'error');
+      }
+    }
+
+    async function predict() {
+      try {
+        const data = await apiFetchJson('/api/predict', { method: 'POST' });
+        if (data.error) { setMessage(data.error, 'error'); }
+        else { displayChart(data.prediction); setMessage('预测完成！', 'success'); }
+      } catch (error) { setMessage('预测失败: ' + error.message, 'error'); }
+    }
+
+    function setMessage(msg, type = 'success') {
+      const elem = document.getElementById('message');
+      elem.textContent = msg; elem.className = type;
+    }
+
+    function displayChart(data) {
+      const ctx = document.getElementById('predictionChart').getContext('2d');
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, {
+        type: 'line',
+        data: { labels: data.map((_, i) => `${i + 1}时`), datasets: [{ label: '24小时预测值', data, borderColor: '#0d9488', backgroundColor: 'rgba(13, 148, 136, 0.1)', fill: true, tension: 0.4, pointRadius: 4, pointBackgroundColor: '#0f766e' }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins:{ legend:{ labels:{ font:{ size:14 }}}}, scales:{ y:{ beginAtZero:true, title:{ display:true, text:'用电量 (kWh)'} } } }
+      });
+    }
+
+    async function loadStructures() {
+      try {
+        if (localMode && window.structures?.update?.nodes?.length) {
+          showStructure('update');
+          return;
+        }
+        const structures = await apiFetchJson('/api/structure_visualization');
+        if (!structures || typeof structures !== 'object') throw new Error('无效的结构数据格式');
+        window.structures = structures;
+        if (structures.update && structures.update.nodes && structures.update.nodes.length > 0) showStructure('update');
+        else if (structures.learned && structures.learned.nodes && structures.learned.nodes.length > 0) showStructure('learned');
+        else if (structures.initial && structures.initial.nodes && structures.initial.nodes.length > 0) showStructure('initial');
+        else document.getElementById('stepInfo').innerHTML = '<p style="color:#999;">⚠️ 上传数据并点击"用电画像构建"查看最终结构</p>';
+      } catch (error) {
+        if (localMode && window.structures?.update?.nodes?.length) {
+          showStructure('update');
+          return;
+        }
+        console.error('加载结构失败:', error);
+        setMessage('加载结构失败: ' + error.message, 'error');
+      }
+    }
+
+    function showStructure(step) {
+      if (!modelReady) { setMessage('请先上传数据并用电画像构建', 'error'); hideStructureUI(); return; }
+      currentStructure = step;
+      const structure = window.structures[step];
+      if (!structure) { setMessage('错误：找不到结构', 'error'); return; }
+      displayNetwork(structure.nodes, structure.edges);
+      document.getElementById('stepInfo').innerHTML = `<p>总节点数: ${structure.nodes?structure.nodes.length:0}, 总边数: ${structure.edges?structure.edges.length:0}</p>`;
+    }
+
+    function displayNetwork(nodes, edges) {
+      if (!nodes || !edges) { setMessage('错误：无效的网络结构数据', 'error'); return; }
+      try {
+        const data = {
+          nodes: new vis.DataSet(nodes.map(n => ({ id:n.id, label:n.label, color:getNodeColor(n)||COLOR_MAP['observed'], font:{ color:'white', size:13, bold:true }, shape:'ellipse', size:35, title:`${n.label}` }))),
+          edges: new vis.DataSet(edges.filter(e=>e&&e.source&&e.target).map(e => ({ from:e.source, to:e.target, label:e.label||'', color:e.weight?{ color:`rgba(102, 126, 234, ${Math.min(e.weight,1)})`}: '#bdc3c7', width:e.weight?Math.max(e.weight*3,1):2, arrows:'to', smooth:{ type:'continuous' } })))
+        };
+        const options = { physics:{ stabilization:{ iterations:200 } }, interaction:{ zoomView:true, dragView:true } };
+        if (network) network.destroy();
+        network = new vis.Network(document.getElementById('network-graph'), data, options);
+        showStructureUI(); setMessage('用电画像构建成功！', 'success');
+      } catch (error) { console.error('显示网络时出错:', error); setMessage('显示网络时出错: ' + error.message, 'error'); }
+    }
+
+    function switchTab(event, tab) {
+      document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(tab).classList.add('active');
+      event.target.classList.add('active');
+      if (tab === 'parameters') loadParameters();
+    }
+
+    async function detectAnomalies() {
+      try {
+        const data = await apiFetchJson('/api/anomaly_detection', { method:'POST' });
+        const resultsDiv = document.getElementById('anomalyResults');
+        if (data.error) { resultsDiv.innerHTML = `<p style='color:#e74c3c;'><strong>错误：</strong> ${data.error}</p>`; return; }
+        let html = `<div style='background:#ecf0f1;padding:12px;border-radius:5px;margin-bottom:12px;'>
+          <h4>📊 异常检测统计</h4>
+          <p><strong>总记录数：</strong> ${data.total_records}</p>
+          <p><strong>异常记录数：</strong> ${data.anomaly_count}</p>
+          <p><strong>异常率：</strong> ${data.anomaly_rate}%</p>
+          <p><strong>检测方法：</strong> ${data.detection_methods.join(', ')}</p>
+          ${data.target ? `<p><strong>目标列：</strong> ${data.target}</p>` : ''}
+        </div>`;
+        if (data.statistics && data.statistics.mean) {
+          html += `<div style='background:#f9f9f9;padding:12px;border-radius:5px;margin-bottom:12px;'>
+            <h4>📈 数据统计指标</h4>
+            <div style='display:grid;grid-template-columns:1fr 1fr;gap:12px;'>`;
+          for (const [col, mean] of Object.entries(data.statistics.mean)) {
+            const std = data.statistics.std[col]; const min = data.statistics.min[col]; const max = data.statistics.max[col];
+            html += `<div style='background:white;padding:10px;border-radius:3px;border-left:3px solid #0d9488;'>
+              <strong>${col}</strong><br>
+              <small style='color:#666;'>均值: ${mean.toFixed(4)}<br>标差: ${std.toFixed(4)}<br>范围: [${min.toFixed(4)}, ${max.toFixed(4)}]</small>
+            </div>`;
+          }
+          html += `</div></div>`;
+        }
+        if (data.anomalies && data.anomalies.length > 0) {
+          html += `<div style='background:#fff3cd;padding:12px;border-radius:5px;'>
+            <h4>⚠️ 检测到的异常用电数据</h4>
+            <div style='max-height:360px;overflow-y:auto;'>`;
+          data.anomalies.slice(0, 20).forEach(anom => {
+            html += `<div style='background:white;padding:10px;margin:8px 0;border-left:3px solid #e74c3c;border-radius:3px;'>
+              <strong>样本#${anom.index}</strong>
+              <br><small style='color:#666;'>时间: ${anom.timestamp ?? '-'}<br>目标值: ${anom.target_value?.toFixed ? anom.target_value.toFixed(4) : '-'}<br>目标Z-score: ${anom.target_z?.toFixed ? anom.target_z.toFixed(2) : '-'}σ</small>
+            </div>`;
+          });
+          html += `</div></div>`;
+        }
+        resultsDiv.innerHTML = html; setMessage('异常检测完成','success');
+      } catch (error) { document.getElementById('anomalyResults').innerHTML = `<p style='color:#e74c3c;'><strong>异常检测失败：</strong> ${error.message}</p>`; }
+    }
+
+    async function analyzeRootCause() {
+      try {
+        const anomalyIndex = parseInt(document.getElementById('anomalyIndexInput').value);
+        const data = await apiFetchJson('/api/root_cause_analysis', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ anomaly_index: anomalyIndex }) });
+        const resultsDiv = document.getElementById('rootcauseResults');
+        if (data.error) { resultsDiv.innerHTML = `<p style='color:#e74c3c;'><strong>错误：</strong> ${data.error}</p>`; return; }
+        let html = `<div style='background:#e8f4f8;padding:12px;border-radius:5px;margin-bottom:12px;border-left:4px solid #3498db;'>
+          <h4>📋 根因分析摘要</h4>
+          <p><strong>样本索引：</strong> ${data.anomaly_index}</p>
+          ${data.target ? `<p><strong>目标列：</strong> ${data.target}</p>` : ''}
+        </div>`;
+        html += `<div style='background:#f9f9f9;padding:12px;border-radius:5px;margin-bottom:12px;'>
+          <h4>🔍 异常用电根因变量（排序）</h4>
+          <div style='display:grid;grid-template-columns:1fr;gap:10px;'>`;
+        (data.root_causes || []).forEach((cause, idx) => {
+          const feature = cause.variable || cause.feature; const zScore = cause.deviation ?? cause.z_score ?? 0; const severityColor = zScore > 3 ? '#e74c3c' : zScore > 2 ? '#f39c12' : '#27ae60';
+          html += `<div style='background:white;padding:12px;border-left:4px solid ${severityColor};border-radius:3px;'>
+            <strong>#${idx + 1}. ${feature}</strong>
+            <span style='background:${severityColor};color:white;padding:2px 6px;border-radius:3px;font-size:12px;margin-left:10px;'>${zScore.toFixed(2)}σ</span>
+          </div>`;
+        });
+        html += `</div></div>`;
+        if (data.potential_network_causes && data.potential_network_causes.length > 0) {
+          html += `<div style='background:#f0f8ff;padding:12px;border-radius:5px;'>
+            <h4>🔗 网络因果关系</h4>`;
+          data.potential_network_causes.forEach(cause => {
+            html += `<div style='background:white;padding:10px;margin:8px 0;border-radius:3px;border-left:3px solid #0d9488;'>
+              <strong>${cause.variable}</strong>
+              <br><small style='color:#666;'>角色: ${cause.network_role}<br>可能的原因变量(父节点): ${cause.parents.length > 0 ? cause.parents.join(', ') : '无'}<br>可能的影响变量(子节点): ${cause.children.length > 0 ? cause.children.join(', ') : '无'}</small>
+            </div>`;
+          });
+          html += `</div>`;
+        }
+        resultsDiv.innerHTML = html; setMessage('根因分析完成','success');
+      } catch (error) { document.getElementById('rootcauseResults').innerHTML = `<p style='color:#e74c3c;'><strong>根因分析失败：</strong> ${error.message}</p>`; }
+    }
+
+    async function loadParameters() {
+      try {
+        if (localMode && localParametersData) {
+          renderParametersData(localParametersData);
+          return;
+        }
+        const data = await apiFetchJson('/api/node_parameters');
+        renderParametersData(data);
+      } catch (error) { const paramsInfo = document.getElementById('parametersInfo'); if (paramsInfo) paramsInfo.textContent = '加载参数失败: ' + error.message; }
+    }
+
+    function renderParametersData(data) {
+      const paramsList = document.getElementById('parametersList');
+      const paramsInfo = document.getElementById('parametersInfo');
+      if (data.error) { paramsInfo.textContent = '⚠️ ' + data.error; paramsList.innerHTML = ''; return; }
+      paramsInfo.innerHTML = `<strong>网络统计：</strong> 节点数: ${data.nodes_count}, 边数: ${data.edges_count}`;
+      let html = '<div style="margin-top:10px;">';
+      for (const [nodeName, paramData] of Object.entries(data.parameters)) {
+        const hasCPD = paramData.has_cpd ? '✓' : '✗'; const cpdInfo = paramData.cpd_info; const summaryText = hasCPD === '✓' ? '有参数' : '无参数';
+        html += `<details style='background:#f5fbfc;padding:10px;margin:8px 0;border-radius:4px;border-left:3px solid #0d9488;'>
+          <summary style='cursor:pointer;font-weight:600;'>节点: ${nodeName} <span style='color:${hasCPD==='✓'?'#27ae60':'#e74c3c'};'>(${summaryText})</span></summary>`;
+        if (cpdInfo) {
+          const evidenceList = (cpdInfo.evidence && cpdInfo.evidence.length > 0) ? cpdInfo.evidence : (paramData.parents && paramData.parents.length > 0 ? paramData.parents : []);
+          html += `<div style='margin-top:8px;font-size:12px;color:#666;'>证据变量: ${evidenceList.length > 0 ? evidenceList.join(', ') : '无'}<br>父节点: ${paramData.parents && paramData.parents.length > 0 ? paramData.parents.join(', ') : '无'}<br>势: ${cpdInfo.cardinality || '-'}</div>`;
+          if (cpdInfo.values !== undefined) { html += renderCpdTable(cpdInfo.values, nodeName); }
+        }
+        html += `</details>`;
+      }
+      html += '</div>';
+      paramsList.innerHTML = html;
+    }
+
+    function renderCpdTable(values, nodeName) {
+      try {
+        if (typeof values !== 'object') return `<p style='color:#666;'>参数格式非表格</p>`;
+        let html = `<div style='margin-top:10px;'>`;
+        for (const [k, v] of Object.entries(values)) {
+          html += `<div style='background:white;padding:8px;border-radius:3px;border-left:3px solid #bdc3c7;margin-bottom:6px;'>
+            <strong>${k}</strong>
+            <div style='font-size:12px;color:#666;'>${Array.isArray(v) ? v.map(n=>Number(n).toFixed(4)).join(', ') : JSON.stringify(v)}</div>
+          </div>`;
+        }
+        html += `</div>`; return html;
+      } catch (error) { return `<p style='color:#e74c3c;'>渲染参数失败: ${error.message}</p>`; }
+    }
+  </script>
+</body>
+</html>
+

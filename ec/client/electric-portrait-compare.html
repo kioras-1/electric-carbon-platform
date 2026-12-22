@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>画像对比分析</title>
+  <link rel="stylesheet" href="css/style.css?v=20260530-layout">
+  <script src="vendor/echarts-5.6.0.min.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <h1>画像对比分析</h1>
+      <div class="header-actions">
+        <button class="back-btn" onclick="window.location.href='electric-portrait-overview.html'">返回总览</button>
+        <button class="logout-btn" onclick="localStorage.removeItem('token');window.location.href='index.html'">退出登录</button>
+      </div>
+    </div>
+  </header>
+  <main class="main">
+    <div class="container">
+      <div class="action-bar" style="margin-bottom:12px;padding:12px 16px;">
+        <div class="action-left" id="subjectTags" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="tag" data-id="1" style="cursor:pointer;">主体1</button>
+          <button class="tag" data-id="2" style="cursor:pointer;">主体2</button>
+          <button class="tag" data-id="3" style="cursor:pointer;">主体3</button>
+        </div>
+        <div class="action-right">
+          <button class="calculate-btn" style="padding:8px 12px;" onclick="refresh()">刷新</button>
+        </div>
+      </div>
+      <div class="tools-container">
+        <div class="calculation-card" style="margin-bottom:20px;">
+          <h3>参数变化趋势（近30天）</h3>
+          <div id="chart-trend" style="height:320px;"></div>
+        </div>
+        <div class="calculation-card" style="margin-bottom:20px;">
+          <h3>多主体雷达图叠加对比</h3>
+          <div id="chart-radar-multi" style="height:320px;"></div>
+        </div>
+        <div class="calculation-card">
+          <h3>异常用电识别列表</h3>
+          <div id="anomaly-list"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+      <script src="js/runtime-config.js"></script>
+    <script src="js/app-config.js?v=20260529-api-origin"></script>
+<script src="js/electric-portrait.js"></script>
+  <script>
+    const selected = new Set(['1','2']);
+    function renderTagSelection() {
+      const container = document.getElementById('subjectTags');
+      Array.from(container.querySelectorAll('.tag')).forEach(tag => {
+        const id = tag.getAttribute('data-id');
+        const isOn = selected.has(id);
+        tag.style.background = isOn ? 'linear-gradient(135deg, #667eea, #764ba2)' : '#f0f2f5';
+        tag.style.color = isOn ? 'white' : '#333';
+        tag.style.border = isOn ? 'none' : '1px solid #dfe3e8';
+      });
+    }
+    function setupTagEvents() {
+      const container = document.getElementById('subjectTags');
+      container.addEventListener('click', (e) => {
+        const btn = e.target.closest('.tag');
+        if (!btn) return;
+        const id = btn.getAttribute('data-id');
+        if (selected.has(id)) selected.delete(id); else selected.add(id);
+        if (selected.size > 3) {
+          const first = selected.values().next().value;
+          selected.delete(first);
+        }
+        renderTagSelection();
+        refresh();
+      });
+      renderTagSelection();
+    }
+    async function refresh() {
+      if (!EP.checkLogin()) return;
+      const ids = Array.from(selected);
+      const data = await EP.compare(ids.length ? ids : ['1','2']);
+
+      const trendChart = echarts.init(document.getElementById('chart-trend'));
+      trendChart.setOption({
+        tooltip: { trigger: 'axis' },
+        legend: { data: data.trend.map(t => t.name) },
+        xAxis: { type: 'category', data: data.times },
+        yAxis: { type: 'value' },
+        series: data.trend.map(t => ({ name: t.name, type: 'line', smooth: true, data: t.values }))
+      });
+
+      const radarChart = echarts.init(document.getElementById('chart-radar-multi'));
+      radarChart.setOption({
+        tooltip: {},
+        legend: { data: data.subjects.map(s => s.name) },
+        radar: { indicator: [
+          { name: '负荷水平', max: 100 },
+          { name: '功率波动', max: 100 },
+          { name: '峰谷敏感度', max: 100 },
+          { name: '用电连续性', max: 100 },
+        ]},
+        series: [{
+          type: 'radar',
+          data: data.subjects.map(s => ({ name: s.name, value: s.radar }))
+        }]
+      });
+
+      const list = document.getElementById('anomaly-list');
+      list.innerHTML = data.anomalies.map(a => `<div class=\"system-message\" style=\"cursor:pointer\" onclick=\"EP.goOverview({highlightTime: '${a.time}'})\">异常时段：${a.time}；偏离度：${a.deviation}；原因：${a.reason}</div>`).join('');
+    }
+    document.addEventListener('DOMContentLoaded', () => { setupTagEvents(); refresh(); });
+  </script>
+</body>
+</html>
+

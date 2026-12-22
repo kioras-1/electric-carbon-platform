@@ -1,0 +1,57 @@
+[
+  {
+    "id": "normal",
+    "title": "正常供电",
+    "file": "normal.pdf",
+    "format": "PDF",
+    "dataset_id": "sim-20261208-a593452dac84",
+    "version": 1,
+    "scenario_id": "scene-00011",
+    "demand_kwh": 4642.616,
+    "description": "常规需求与多能源协同"
+  },
+  {
+    "id": "peak",
+    "title": "高需求供电",
+    "file": "peak.docx",
+    "format": "DOCX",
+    "dataset_id": "sim-20261208-a593452dac84",
+    "version": 1,
+    "scenario_id": "scene-00012",
+    "demand_kwh": 6765.088,
+    "description": "接近供电上限的高需求"
+  },
+  {
+    "id": "low_renewable",
+    "title": "低风光出力",
+    "file": "low_renewable.pdf",
+    "format": "PDF",
+    "dataset_id": "sim-20261208-a593452dac84",
+    "version": 1,
+    "scenario_id": "scene-00013",
+    "demand_kwh": 3244.158,
+    "description": "风电、光伏可用能力下降"
+  },
+  {
+    "id": "unit_derating",
+    "title": "机组降额",
+    "file": "unit_derating.png",
+    "format": "PNG",
+    "dataset_id": "sim-20261208-a593452dac84",
+    "version": 1,
+    "scenario_id": "scene-00014",
+    "demand_kwh": 4527.448,
+    "description": "单台机组能力下降"
+  },
+  {
+    "id": "infeasible",
+    "title": "供电不足",
+    "file": "infeasible.txt",
+    "format": "TXT",
+    "dataset_id": "sim-20261208-a593452dac84",
+    "version": 1,
+    "scenario_id": "scene-00015",
+    "demand_kwh": 7669.248,
+    "description": "需求超出能力，演示约束告警"
+  }
+]

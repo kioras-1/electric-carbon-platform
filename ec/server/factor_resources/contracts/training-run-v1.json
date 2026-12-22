@@ -1,0 +1,19 @@
+{
+  "version": "factor-training-run-v1",
+  "seed": 20261210,
+  "epochs": 100,
+  "batch_size": 8,
+  "learning_rate": 0.001,
+  "weight_decay": 0.0001,
+  "gradient_clip": 1.0,
+  "optimizer": "AdamW",
+  "loss": "KL divergence against frozen positive-entity distribution",
+  "bert_frozen": true,
+  "dropout": 0.1,
+  "selection": "validation exact set accuracy, then micro F1, then negative KL; never test",
+  "decoder": "probability >= alpha * maximum candidate probability; no scope/kind/label filters",
+  "alpha_grid": [0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9],
+  "early_stop": "after at least 15 epochs, validation exact=1 and train exact=1 for 3 consecutive epochs",
+  "cache": "only deterministic frozen BERT token representations; identity binds encoder files and token ids; float32",
+  "test_policy": "evaluate once after selecting and hashing checkpoint/decoder; no test-based selection or split changes"
+}

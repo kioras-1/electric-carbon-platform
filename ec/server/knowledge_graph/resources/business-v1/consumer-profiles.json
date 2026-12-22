@@ -1,0 +1,122 @@
+{
+  "version": "consumer-profiles-v1",
+  "runtime_check": "not_assessed in stage2; structural/sample completeness does not imply model compatibility",
+  "dispatch": {
+    "target_kind": [
+      "region"
+    ],
+    "entities": [
+      "region",
+      "plant",
+      "unit",
+      "energy"
+    ],
+    "relations": [
+      "BELONGS_TO",
+      "HAS_UNIT",
+      "USES_ENERGY"
+    ],
+    "operands": [
+      "demand_records.demand_kwh",
+      "capacity_records.min_energy_kwh",
+      "capacity_records.max_energy_kwh",
+      "emission_parameter_records.model",
+      "emission_parameter_records.parameters",
+      "use_cases.unit_order"
+    ],
+    "units": {
+      "energy": "kWh",
+      "emission": "kgCO2e"
+    },
+    "basis": "available_energy/availability only; nameplate capacity alone is insufficient",
+    "required_per_hour": "demand for target + capacity for every local unit and plant + applicable emission parameters for every unit",
+    "existing_constraints": [
+      "1 region",
+      "3 plants",
+      "12 ordered units",
+      "31 constraints",
+      "matching encoding/topology signature",
+      "approved model and scales"
+    ],
+    "optional": [
+      "baseline_energy_kwh retained in legacy_metadata; no default zero",
+      "scenario labels and affected unit remain metadata"
+    ]
+  },
+  "direct_factor": {
+    "target_kind": [
+      "region",
+      "plant"
+    ],
+    "entities": [
+      "region",
+      "plant",
+      "unit",
+      "energy",
+      "fuel when used"
+    ],
+    "required_per_hour": [
+      "unit generation",
+      "capacity reference",
+      "record-mode CO2 OR complete fuel inventory + fuel masses/carbon/oxidation fractions"
+    ],
+    "not_required": [
+      "dispatch demand",
+      "dispatch emission coefficients",
+      "incoming flow for direct-only query"
+    ],
+    "units": {
+      "energy": "kWh",
+      "emission": "kgCO2",
+      "fuel": "kg",
+      "fractions": "1"
+    },
+    "forbidden": [
+      "double count plant total + child units",
+      "record and fuel emissions on same unit-hour",
+      "historical emissions / future forecast energy"
+    ]
+  },
+  "average_factor": {
+    "extends": "direct_factor",
+    "target_kind": [
+      "region"
+    ],
+    "additional": [
+      "all relevant incoming links with explicit hourly flow including zero",
+      "positive external flows: direct source factor",
+      "positive local-source flows: same-hour complete source units and fuel/CO2 inputs",
+      "source incoming/outgoing context for no-transit/export checks"
+    ],
+    "excluded": [
+      "flows wholly inside selected parent scope"
+    ],
+    "existing_constraints": [
+      "no same-hour transit/cycles",
+      "local-source total exports <= local generation",
+      "query <=7 days; plant direct only"
+    ]
+  },
+  "legacy_factor_constraints": {
+    "dataset_window": [
+      "2026-01-01T00:00:00+08:00",
+      "2026-01-08T00:00:00+08:00"
+    ],
+    "scope": "5 regions/3 plants/12 units/4 energies",
+    "boundary_id": "simulation-generation-co2-v1",
+    "model": "factor-model-v1 locked dataset/sample/model/code hashes; source_type simulation only",
+    "policy": "preserve these guards; nonmatching new canonical data is pending future adapter/model release, never silently relabeled"
+  },
+  "scope_declarations": {
+    "unit_inventory": "for each selected target/source scope, explicit exhaustive unit IDs + evidence + validity",
+    "incoming_link_inventory": "for each relevant recipient district, exhaustive IMPORTS_FROM edge IDs + evidence + validity; empty list is explicit no-incoming declaration"
+  },
+  "status_axes": [
+    "schema_valid",
+    "semantic_valid",
+    "profile_data_complete",
+    "constraint_feasible/not_evaluated",
+    "runtime_compatible/not_assessed"
+  ],
+  "publication": "not implemented or authorized by this stage"
+}

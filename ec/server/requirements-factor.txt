@@ -1,0 +1,5 @@
+-r requirements-dispatch.txt
+jsonschema==4.23.0
+transformers==4.46.3
+tokenizers==0.20.3
+safetensors==0.8.0

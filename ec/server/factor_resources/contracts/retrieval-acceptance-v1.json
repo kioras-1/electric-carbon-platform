@@ -1,0 +1,14 @@
+{
+  "version": "retrieval-functional-acceptance-v1",
+  "frozen_before_training": true,
+  "purpose": "explicit stage-2 scenario sets, not labels consulted by inference",
+  "cases": [
+    {"name":"A无调入平均","target":"area-a","factor":"average","day":"01","expected":["unit-01-thermal","unit-01-hydro","unit-01-wind","unit-01-solar"]},
+    {"name":"A外部调入平均","target":"area-a","factor":"average","day":"02","expected":["unit-01-thermal","unit-01-hydro","unit-01-wind","unit-01-solar","external-d"]},
+    {"name":"B直接不计调入","target":"area-b","factor":"direct","day":"04","expected":["unit-02-thermal","unit-02-hydro","unit-02-wind","unit-02-solar"]},
+    {"name":"B多来源平均","target":"area-b","factor":"average","day":"04","expected":["unit-01-thermal","unit-01-hydro","unit-01-wind","unit-01-solar","unit-02-thermal","unit-02-hydro","unit-02-wind","unit-02-solar","external-d"]},
+    {"name":"城市内部交换排除","target":"region-01","factor":"average","day":"05","expected":["unit-01-thermal","unit-01-hydro","unit-01-wind","unit-01-solar","unit-02-thermal","unit-02-hydro","unit-02-wind","unit-02-solar","unit-03-thermal","unit-03-hydro","unit-03-wind","unit-03-solar"]},
+    {"name":"城市含外部来源","target":"region-01","factor":"average","day":"02","expected":["unit-01-thermal","unit-01-hydro","unit-01-wind","unit-01-solar","unit-02-thermal","unit-02-hydro","unit-02-wind","unit-02-solar","unit-03-thermal","unit-03-hydro","unit-03-wind","unit-03-solar","external-d"]},
+    {"name":"电厂直接因子","target":"plant-01","factor":"direct","day":"07","expected":["unit-01-thermal","unit-01-hydro","unit-01-wind","unit-01-solar"]}
+  ]
+}

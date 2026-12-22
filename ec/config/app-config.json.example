@@ -1,0 +1,27 @@
+{
+  "server": {
+    "host": "0.0.0.0",
+    "port": 18109,
+    "client_port": 18109,
+    "jwt_secret": "SET-JWT_SECRET-ENV-BEFORE-START"
+  },
+  "prediction": {
+    "endpoint_base": "http://127.0.0.1:7800",
+    "predict_path": "/predict"
+  },
+  "storage": {},
+  "neo4j": {
+    "enabled": false,
+    "uri": "bolt://127.0.0.1:7687",
+    "user": "neo4j",
+    "password": "",
+    "database": "neo4j"
+  },
+  "ollama": {
+    "base_url": "http://127.0.0.1:11434",
+    "model": "qwen2.5:7b",
+    "vision_model": "qwen2.5vl:7b",
+    "timeout": 90,
+    "vision_timeout": 120
+  }
+}

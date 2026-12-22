@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用电量/电碳预测</title>
+  <script src="js/runtime-config.js"></script>
+  <script src="js/app-config.js?v=20260529-api-origin"></script>
+  <script src="vendor/chart.umd.min.js"></script>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:"Microsoft YaHei",Arial,sans-serif;background:#edf5f7;color:#172033;min-height:100vh}
+    .header{background:#e7f8f7;color:#0f3d4a;border-bottom:1px solid #c6e7e4;box-shadow:0 2px 12px rgba(15,61,74,.08)}
+    .header .container{width:calc(100% - clamp(24px, 2vw, 40px));max-width:none;margin:0 auto;padding:14px 0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:center}
+    .header h1{font-size:20px;grid-column:2;text-align:center;margin:0;white-space:nowrap}
+    .header-actions{grid-column:3;justify-self:end;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+    .header button{background:#f4fbfb;border:1px solid #a9d9dc;color:#0f6670;border-radius:6px;padding:8px 14px;cursor:pointer}
+    .page{width:calc(100% - clamp(24px, 2vw, 40px));max-width:none;margin:16px auto 40px;padding:0}
+    .panel-heading{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+    .panel-heading h2{font-size:18px;color:#123346;margin:0}
+    .panel{background:#fff;border:1px solid #dbe7ea;border-radius:8px;padding:18px;margin-bottom:16px;box-shadow:0 10px 28px rgba(15,47,63,.08)}
+    .form-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:14px;align-items:end}
+    label{display:block;font-weight:700;color:#1f3442;margin-bottom:6px}
+    input,select{width:100%;border:1px solid #c7d5dc;border-radius:6px;padding:9px 10px;background:#fff;color:#172033}
+    select[multiple]{height:116px}
+    .actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+    .primary,.secondary{border:none;border-radius:6px;padding:10px 18px;font-weight:700;cursor:pointer}
+    .primary{background:#dff7f4;color:#0f6670;border:1px solid #9ed8d4}
+    .secondary{background:#e6f2f1;color:#0f766e;border:1px solid #b9ddda}
+    .chart-wrap{height:300px}
+    .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+    .stat{background:#f7fbfc;border:1px solid #dbe7ea;border-radius:8px;padding:14px;text-align:center}
+    .stat span{display:block;color:#607383;font-size:13px}
+    .stat strong{display:block;margin-top:6px;font-size:24px;color:#102a38}
+    .table-wrap{max-height:360px;overflow:auto;border:1px solid #dbe7ea;border-radius:8px}
+    table{width:100%;border-collapse:collapse;background:#fff}
+    th,td{padding:10px 12px;border-bottom:1px solid #e5edf0;text-align:left;font-size:14px}
+    th{position:sticky;top:0;background:#f7fbfc;color:#244454}
+    .status{padding:12px 14px;border-radius:8px;background:#f7fbfc;border:1px solid #dbe7ea;color:#526878}
+    .status.success{color:#047857;border-color:#8bd6c3;background:#effaf7}
+    .status.error{color:#b91c1c;border-color:#fecaca;background:#fff5f5}
+    @media (max-width:800px){.header .container{grid-template-columns:1fr}.header h1,.header-actions{grid-column:1;justify-self:stretch;text-align:center;justify-content:center}.form-grid{grid-template-columns:1fr}.panel-heading{align-items:stretch;flex-direction:column}.chart-wrap{height:280px}}
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <h1>用电量/电碳预测</h1>
+      <div class="header-actions">
+        <button onclick="window.location.href='dashboard.html'">返回主页</button>
+        <button onclick="localStorage.removeItem('token');window.location.href='index.html'">退出登录</button>
+      </div>
+    </div>
+  </header>
+  <main class="page">
+    <section class="panel">
+      <div class="panel-heading">
+        <h2>预测输入</h2>
+        <button id="downloadBtn" class="secondary" type="button">导出结果 CSV</button>
+      </div>
+      <form id="predictionForm">
+        <div class="form-grid">
+          <div>
+            <label for="fileInput">CSV 文件</label>
+            <input id="fileInput" type="file" accept=".csv" required>
+          </div>
+          <div>
+            <label for="horizonInput">预测步长（小时，最多720）</label>
+            <input id="horizonInput" type="number" min="1" max="720" value="720">
+          </div>
+          <div>
+            <label for="timeColumnSelect">时间列（可选）</label>
+            <select id="timeColumnSelect"><option value="">自动识别</option></select>
+          </div>
+        </div>
+        <div style="margin-top:14px;">
+          <label for="targetColumnSelect">预测列（可多选）</label>
+          <select id="targetColumnSelect" multiple></select>
+        </div>
+        <div class="actions">
+          <button class="secondary" type="button" id="parseBtn">读取列名</button>
+          <button class="primary" type="submit">立即预测</button>
+        </div>
+      </form>
+    </section>
+
+    <p id="statusMessage" class="status">请先选择 CSV 文件并读取列名。</p>
+
+    <section class="panel">
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
+        <div>
+          <h3>预测趋势</h3>
+          <p id="rangeText" style="color:#607383;">暂无预测结果</p>
+        </div>
+        <select id="resultColumnSelect" style="width:240px;"></select>
+      </div>
+      <div class="chart-wrap"><canvas id="predictionChart"></canvas></div>
+    </section>
+
+    <section class="summary panel">
+      <div class="stat"><span>峰值</span><strong id="statMax">--</strong></div>
+      <div class="stat"><span>谷值</span><strong id="statMin">--</strong></div>
+      <div class="stat"><span>平均值</span><strong id="statAvg">--</strong></div>
+      <div class="stat"><span>总量</span><strong id="statTotal">--</strong></div>
+    </section>
+
+    <section class="panel">
+      <h3 style="margin-bottom:10px;">逐小时详细</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>时间</th><th>预测值 (kWh)</th></tr></thead>
+          <tbody id="predictionTable"><tr><td colspan="3">暂无预测结果</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const API_BASE_URL = window.APP_CONFIG?.coreApiBaseUrl || `${window.location.origin}/api`;
+    const fileInput = document.getElementById('fileInput');
+    const parseBtn = document.getElementById('parseBtn');
+    const form = document.getElementById('predictionForm');
+    const targetColumnSelect = document.getElementById('targetColumnSelect');
+    const timeColumnSelect = document.getElementById('timeColumnSelect');
+    const resultColumnSelect = document.getElementById('resultColumnSelect');
+    const statusMessage = document.getElementById('statusMessage');
+    const tableBody = document.getElementById('predictionTable');
+    const rangeText = document.getElementById('rangeText');
+    const downloadBtn = document.getElementById('downloadBtn');
+    let chart;
+    let predictionByColumn = {};
+    let activeColumn = '';
+
+    function tokenHeaders(json = false) {
+      const token = localStorage.getItem('token');
+      return { ...(json ? {'Content-Type':'application/json'} : {}), ...(token ? {Authorization:`Bearer ${token}`} : {}) };
+    }
+    function adminHint(text) {
+      return /HTTP|401|403|404|500|502|503|504|unauthorized|forbidden|认证|鉴权|未配置|未接|连接|端点|模型|服务|predict|prediction/i.test(text)
+        ? `${text}，请联系管理员处理。`
+        : text;
+    }
+    function setStatus(text, tone='') { statusMessage.textContent = tone === 'error' ? adminHint(text) : text; statusMessage.className = `status ${tone}`; }
+    function parseCsvLine(line) { return line.split(',').map((h, i) => h.trim() || (i === 0 ? 'timestamp' : `column_${i}`)); }
+    async function parseColumns() {
+      const file = fileInput.files[0];
+      if (!file) { setStatus('请选择 CSV 文件。', 'error'); return; }
+      const text = await file.slice(0, 128 * 1024).text();
+      const firstLine = text.split(/\r?\n/).find(Boolean);
+      const columns = parseCsvLine(firstLine || '');
+      targetColumnSelect.innerHTML = '';
+      timeColumnSelect.innerHTML = '<option value="">自动识别</option>';
+      columns.forEach(col => {
+        const t = document.createElement('option');
+        t.value = col; t.textContent = col; targetColumnSelect.appendChild(t);
+        const time = document.createElement('option');
+        time.value = col; time.textContent = col; timeColumnSelect.appendChild(time);
+      });
+      const defaults = columns.filter(c => /^Client_/i.test(c)).slice(0, 3);
+      if (!defaults.length) {
+        const one = columns.find(c => /power|usage|electric|用电|电量/i.test(c));
+        if (one) defaults.push(one);
+      }
+      Array.from(targetColumnSelect.options).forEach(opt => { opt.selected = defaults.includes(opt.value); });
+      const time = columns.find(c => /time|date|timestamp|时间|日期/i.test(c));
+      if (time) timeColumnSelect.value = time;
+      setStatus(`已读取 ${columns.length} 个字段，请确认预测列后预测。`, 'success');
+    }
+    function normalizeResponse(payload) {
+      const raw = payload.result || payload;
+      const map = {};
+      if (Array.isArray(raw.predictions)) {
+        map[raw.target || raw.target_columns?.[0] || '用电量'] = raw.predictions.map(p => ({ timestamp: p.timestamp || p.time || p.date, value: Number(p.value ?? p.prediction ?? p.y) }));
+      } else if (raw.predictions && typeof raw.predictions === 'object') {
+        Object.entries(raw.predictions).forEach(([col, rows]) => {
+          map[col] = (rows || []).map(p => ({ timestamp: p.timestamp || p.time || p.date, value: Number(p.value ?? p.prediction ?? p.y) }));
+        });
+      }
+      return map;
+    }
+    function renderColumn(col) {
+      activeColumn = col;
+      const rows = predictionByColumn[col] || [];
+      const values = rows.map(r => Number(r.value)).filter(Number.isFinite);
+      if (!rows.length || !values.length) return;
+      const labels = rows.map(r => r.timestamp || '');
+      const ctx = document.getElementById('predictionChart').getContext('2d');
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, { type:'line', data:{ labels, datasets:[{ label:`${col} 预测`, data:values, borderColor:'#0d9488', backgroundColor:'rgba(13,148,136,.16)', fill:true, tension:.35, pointRadius:2 }] }, options:{ responsive:true, maintainAspectRatio:false, scales:{ y:{ beginAtZero:true } } } });
+      document.getElementById('statMax').textContent = Math.max(...values).toFixed(2);
+      document.getElementById('statMin').textContent = Math.min(...values).toFixed(2);
+      document.getElementById('statAvg').textContent = (values.reduce((a,b)=>a+b,0)/values.length).toFixed(2);
+      document.getElementById('statTotal').textContent = values.reduce((a,b)=>a+b,0).toFixed(2);
+      rangeText.textContent = `${labels[0] || '--'} 至 ${labels[labels.length - 1] || '--'}，共 ${rows.length} 条`;
+      tableBody.innerHTML = rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.timestamp || ''}</td><td>${Number(r.value).toFixed(4)}</td></tr>`).join('');
+    }
+    async function submitPrediction(e) {
+      e.preventDefault();
+      const file = fileInput.files[0];
+      const targets = Array.from(targetColumnSelect.selectedOptions).map(o => o.value);
+      if (!file) { setStatus('请选择 CSV 文件。', 'error'); return; }
+      if (!targets.length) { setStatus('请选择至少一个预测列。', 'error'); return; }
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('target_columns', JSON.stringify(targets));
+      fd.append('horizon', document.getElementById('horizonInput').value || '720');
+      fd.append('time_column', timeColumnSelect.value || '');
+      setStatus('正在发送到预测端点，请稍候...');
+      try {
+        const resp = await fetch(`${API_BASE_URL}/predict`, { method:'POST', headers: tokenHeaders(false), body: fd });
+        const payload = await resp.json();
+        if (!resp.ok || payload.error || payload.success === false) throw new Error(payload.error || payload.message || `HTTP ${resp.status}`);
+        predictionByColumn = normalizeResponse(payload);
+        const cols = Object.keys(predictionByColumn);
+        if (!cols.length) throw new Error('预测端点未返回可解析的 predictions');
+        resultColumnSelect.innerHTML = cols.map(c => `<option value="${c}">${c}</option>`).join('');
+        renderColumn(cols[0]);
+        setStatus('预测完成。', 'success');
+      } catch (err) {
+        setStatus(`预测失败：${err.message}`, 'error');
+      }
+    }
+    parseBtn.addEventListener('click', parseColumns);
+    fileInput.addEventListener('change', parseColumns);
+    form.addEventListener('submit', submitPrediction);
+    resultColumnSelect.addEventListener('change', () => renderColumn(resultColumnSelect.value));
+    downloadBtn.addEventListener('click', () => {
+      const rows = predictionByColumn[activeColumn] || [];
+      if (!rows.length) { setStatus('暂无可导出结果。'); return; }
+      const csv = '\ufeff序号,时间,列名,预测值\n' + rows.map((r,i)=>`${i+1},"${r.timestamp || ''}","${activeColumn}",${r.value}`).join('\n');
+      const url = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8;'}));
+      const a = document.createElement('a'); a.href = url; a.download = `prediction_${activeColumn}_${Date.now()}.csv`; a.click(); URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
+

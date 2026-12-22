@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用电属性详情</title>
+  <link rel="stylesheet" href="css/style.css?v=20260530-layout">
+  <link rel="preload" href="vendor/fontawesome-6.4.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <script src="vendor/echarts-5.6.0.min.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <h1>用电属性详情</h1>
+      <div class="header-actions">
+        <button class="back-btn" onclick="window.location.href='electric-portrait-overview.html'">返回总览</button>
+        <button class="logout-btn" onclick="localStorage.removeItem('token');window.location.href='index.html'">退出登录</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container portrait-detail-grid">
+      <div class="calculation-card">
+        <h3>属性说明</h3>
+        <ul style="line-height:1.8;color:#555;">
+          <li>负荷水平：用电强度的综合度量</li>
+          <li>功率波动：单位时间内的功率变化幅度</li>
+          <li>峰谷敏感度：对峰谷电价时段的响应程度</li>
+          <li>用电连续性：连续用电特性与可持续性</li>
+        </ul>
+        <div style="margin-top:15px;">
+          <label>时间片：</label>
+          <input id="timeSliceInput" type="text" class="form-control" placeholder="YYYY-MM-DD HH:mm" />
+          <button class="calculate-btn" style="margin-top:10px;" onclick="loadData()">加载</button>
+        </div>
+      </div>
+
+      <div class="calculation-card">
+        <h3>雷达图</h3>
+        <div id="chart-radar" style="height:360px;"></div>
+      </div>
+
+      <div class="calculation-card">
+        <h3 id="series-title">属性时序变化</h3>
+        <div id="chart-series" style="height:360px;"></div>
+      </div>
+    </div>
+
+    <div class="container portrait-detail-table">
+      <div class="documents-section">
+        <div class="documents-header"><h2>属性详情表格</h2></div>
+        <div class="documents-list">
+          <div class="documents-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>属性</th>
+                  <th>隐变量原始值</th>
+                  <th>业务映射值</th>
+                  <th>说明</th>
+                </tr>
+              </thead>
+              <tbody id="attr-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+      <script src="js/runtime-config.js"></script>
+    <script src="js/app-config.js?v=20260529-api-origin"></script>
+<script src="js/electric-portrait.js"></script>
+  <script>
+    const radarOrder = ['负荷水平','功率波动','峰谷敏感度','用电连续性'];
+    let currentAttrKey = 'power_fluctuation';
+    async function loadData() {
+      if (!EP.checkLogin()) return;
+      const qs = EP.parseQuery();
+      const timeSlice = document.getElementById('timeSliceInput').value || qs.timeSlice || EP.formatTimeSlice(Date.now());
+      document.getElementById('timeSliceInput').value = timeSlice;
+      const data = await EP.attribute(timeSlice);
+
+      const radarChart = echarts.init(document.getElementById('chart-radar'));
+      const radarValues = [
+        data.attributes.load_level,
+        data.attributes.power_fluctuation,
+        data.attributes.peak_valley_sensitivity,
+        data.attributes.continuity,
+      ];
+      radarChart.setOption({
+        tooltip: {},
+        radar: {
+          indicator: radarOrder.map(k => ({ name: k, max: 100 }))
+        },
+        series: [{
+          type: 'radar',
+          data: [{ value: radarValues, name: '当前时间片' }]
+        }]
+      });
+      radarChart.on('click', params => {
+        const idx = params.dataIndex || 0;
+        const map = ['load_level','power_fluctuation','peak_valley_sensitivity','continuity'];
+        currentAttrKey = map[idx] || 'power_fluctuation';
+        updateSeries(data);
+      });
+
+      const tbody = document.getElementById('attr-table');
+      const isAdmin = EP.getRole() === 'admin';
+      tbody.innerHTML = data.table.map(r => `<tr><td>${r.key}</td>${isAdmin ? `<td>${r.raw}</td>` : ''}<td>${r.mapped}</td><td>${r.desc}</td></tr>`).join('');
+      if (!isAdmin) {
+        const thead = document.querySelector('thead tr');
+        if (thead && thead.children[1].textContent.includes('隐变量')) thead.children[1].style.display = 'none';
+        Array.from(tbody.querySelectorAll('tr')).forEach(tr => { if (tr.children[1]) tr.children[1].style.display = 'none'; });
+      }
+      updateSeries(data);
+    }
+
+    function updateSeries(data) {
+      document.getElementById('series-title').textContent = `属性时序变化：${currentAttrKey}`;
+      const seriesChart = echarts.init(document.getElementById('chart-series'));
+      seriesChart.setOption({
+        tooltip: { trigger: 'axis' },
+        xAxis: { type: 'category', data: data.series.times },
+        yAxis: { type: 'value', min: 0, max: 100 },
+        series: [{ type: 'line', smooth: true, data: data.series[currentAttrKey] }]
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', loadData);
+  </script>
+</body>
+</html>
+

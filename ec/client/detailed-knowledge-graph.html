@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><script defer src="/vendor/g6-5.1.1.min.js"></script><script defer src="/js/kg-g6.js?v=20261215-formula-hl"></script><script defer src="/js/kg-source-graph.js?v=auto-20261217"></script><script defer src="/js/kg-automatic.js?v=auto-20261217"></script>
+    <meta charset="UTF-8"><script src="js/dispatch-session.js"></script><link rel="stylesheet" href="css/dispatch-graph-source.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>详细电碳知识图谱</title>
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link rel="preload" href="vendor/fontawesome-6.0.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -ms-user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        ::selection {
+            background: transparent;
+            color: inherit;
+        }
+
+        html {
+            overscroll-behavior: none;
+        }
+        
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+            background:#edf5f7;
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            -ms-user-select: none;
+        }
+        
+        /* 顶部控制栏 */
+        .top-controls {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            min-height: 60px;
+            background: #e7f8f7;
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid #c6e7e4;
+            padding: 0 clamp(12px, 2vw, 24px);
+            z-index: 1000;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 2px 14px rgba(31, 92, 118, 0.08);
+        }
+        
+        .top-controls h1 {
+            font-size: 1.25rem;
+            color: #123346;
+            margin: 0;
+            grid-column: 2;
+            justify-self: center;
+            white-space: nowrap;
+            text-align: center;
+        }
+
+        .graph-note {
+            display: none;
+        }
+        
+        .control-group {
+            grid-column: 3;
+            justify-self: end;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .control-group .btn {
+            padding: 7px 12px;
+            font-size: 13px;
+            border-radius: 7px;
+            transition: all 0.3s ease;
+            background: #f4fbfd;
+            color: #16445d;
+            border-color: #b9dce6;
+        }
+        
+        .control-group .btn:hover {
+            transform: translateY(-2px);
+            background: #e7f6fb;
+            border-color: #91ccda;
+            color: #0f4257;
+            box-shadow: 0 4px 12px rgba(31, 92, 118, 0.12);
+        }
+        
+        .search-box {
+            width: 250px;
+        }
+        
+        .layout-select {
+            width: 150px;
+        }
+        
+        /* 主图谱容器 */
+        .main-graph-container {
+            position: fixed;
+            top: 60px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:#edf5f7;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            -ms-user-select: none;
+            touch-action: none;
+        }
+        
+        .knowledge-svg {
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+            transition: transform 0.3s ease;
+            user-select: none;
+            -webkit-user-select: none;
+            -ms-user-select: none;
+            -webkit-user-drag: none;
+            touch-action: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body.graph-dragging,
+        body.graph-dragging * {
+            cursor: grabbing !important;
+            user-select: none !important;
+            -webkit-user-select: none !important;
+            -ms-user-select: none !important;
+        }
+
+        .knowledge-svg text {
+            user-select: none;
+            -webkit-user-select: none;
+            pointer-events: none;
+        }
+        
+        .knowledge-svg:active {
+            cursor: grabbing;
+        }
+        
+        /* 节点样式 */
+        .kg-node {
+            cursor: pointer;
+            filter: drop-shadow(0 4px 9px rgba(15, 61, 74, 0.16));
+            transition: filter 0.2s ease, stroke-width 0.2s ease;
+        }
+        
+        .kg-node:hover {
+            filter: drop-shadow(0 6px 14px rgba(15, 118, 110, 0.22));
+            cursor: pointer;
+        }
+        
+        .kg-node.selected {
+            stroke-width: 4;
+            stroke: #f59e0b;
+            filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.45));
+        }
+        
+        .kg-link {
+            stroke: #647985;
+            stroke-width: 1.35;
+            fill: none;
+            opacity: 0.7;
+            transition: all 0.3s ease;
+        }
+        
+        .kg-link:hover {
+            stroke-width: 4;
+            opacity: 1;
+            stroke: #0f766e;
+        }
+        
+        .kg-link-label {
+            font-size: 12px;
+            fill: #495057;
+            text-anchor: middle;
+            pointer-events: none;
+            font-weight: 600;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+        }
+        
+        .kg-node-label {
+            font-size: 14px;
+            font-weight: 700;
+            text-anchor: middle;
+            pointer-events: none;
+            fill: #212529;
+            text-shadow: 2px 2px 4px rgba(255,255,255,0.9);
+        }
+        
+        /* 节点类型特定样式 */
+        .kg-node.resource { stroke: #28a745; stroke-width: 3; }
+        .kg-node.facility { stroke: #dc3545; stroke-width: 3; }
+        .kg-node.technology { stroke: #0e7490; stroke-width: 3; }
+        .kg-node.equipment { stroke: #fd7e14; stroke-width: 3; }
+        .kg-node.standard { stroke: #20c997; stroke-width: 3; }
+        .kg-node.policy { stroke: #e83e8c; stroke-width: 3; }
+        .kg-node.monitoring { stroke: #6c757d; stroke-width: 3; }
+        .kg-node.product { stroke: #ff9800; stroke-width: 3; }
+        .kg-node.emission { stroke: #f44336; stroke-width: 3; }
+        .kg-node.process { stroke: #607d8b; stroke-width: 3; }
+        
+        /* 侧边信息面板 */
+        .side-panel {
+            position: fixed;
+            right: -400px;
+            top: 48px;
+            bottom: 0;
+            width: 400px;
+            background: rgba(247, 252, 253, 0.96);
+            backdrop-filter: blur(12px);
+            border-left: 1px solid #d3e5eb;
+            padding: 18px;
+            overflow-y: auto;
+            transition: right 0.3s ease;
+            z-index: 999;
+            box-shadow: -8px 0 26px rgba(31, 92, 118, 0.1);
+        }
+        
+        .side-panel.show {
+            right: 0;
+        }
+        
+        .side-panel h5 {
+            color: #0f6670;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .side-panel .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: transparent;
+            border: none;
+            font-size: 1.5rem;
+            color: #6c757d;
+            cursor: pointer;
+        }
+        
+        .node-detail {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.74);
+            border-radius: 8px;
+            border-left: 4px solid #0d9488;
+        }
+        
+        .node-detail strong {
+            color: #495057;
+        }
+        
+        .connections-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .connections-list ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .connections-list li {
+            padding: 8px 12px;
+            margin: 5px 0;
+            background: rgba(233, 242, 244, 0.8);
+            border-radius: 6px;
+            border-left: 3px solid #28a745;
+        }
+        
+        /* 缩放指示器 */
+        .zoom-indicator {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: #495057;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* 统计面板 */
+        .stats-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            min-width: 200px;
+        }
+        
+        .stats-panel h6 {
+            color: #0f6670;
+            margin-bottom: 10px;
+        }
+        
+        .stats-panel p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .top-controls {
+                grid-template-columns: 1fr;
+                padding: 10px;
+                gap: 10px;
+            }
+            
+            .top-controls h1,
+            .control-group {
+                grid-column: 1;
+                justify-self: center;
+            }
+            
+            .control-group {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .search-box, .layout-select {
+                width: 200px;
+            }
+            
+            .side-panel {
+                width: 100%;
+                right: -100%;
+            }
+            
+            .main-graph-container {
+                top: 112px;
+            }
+        }
+    </style>
+<script src="/graph-assets/nodes.js?v=4"></script><link rel="stylesheet" href="/graph-assets/workbench.css?v=3"><link rel="stylesheet" href="/css/kg-source-graph.css?v=auto-20261217"></head>
+<body>
+    <!-- 顶部控制栏 -->
+    <div class="top-controls">
+        <h1><i class="fas fa-project-diagram me-2"></i>详细电碳知识图谱</h1>
+        <span class="graph-note text-muted">（知识图谱展示数据已做脱敏处理）</span>
+        
+        <div class="control-group">
+            <button class="btn btn-outline-secondary" onclick="backToTools()">
+                <i class="fas fa-arrow-left me-1"></i>返回工具
+            </button>
+            
+            <div class="btn-group" role="group">
+                <button class="btn btn-outline-primary" onclick="resetGraph()">
+                    <i class="fas fa-home me-1"></i>重置
+                </button>
+                <button class="btn btn-outline-secondary" onclick="zoomIn()">
+                    <i class="fas fa-search-plus me-1"></i>放大
+                </button>
+                <button class="btn btn-outline-secondary" onclick="zoomOut()">
+                    <i class="fas fa-search-minus me-1"></i>缩小
+                </button>
+            </div>
+            
+            <select class="form-select layout-select" id="layoutSelect" onchange="changeLayout()">
+                <option value="force">力导向布局</option>
+            </select>
+            
+            <div class="input-group search-box">
+                <input type="text" class="form-control" id="graph-search" placeholder="搜索节点..." onkeyup="searchNodes()">
+                <button class="btn btn-outline-secondary" type="button" onclick="searchNodes()">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+            
+        <button class="btn btn-outline-info" onclick="showStats()">
+            <i class="fas fa-chart-bar me-1"></i>统计
+        </button>
+        <button class="btn btn-outline-success" onclick="restoreFullGraph()">
+            <i class="fas fa-expand me-1"></i>全图
+        </button>
+        </div>
+    </div>
+    
+    <!-- 主图谱容器 -->
+    <div class="main-graph-container">
+        <svg id="detailed-knowledge-graph" class="knowledge-svg"></svg>
+    </div>
+    
+    <!-- 侧边信息面板 -->
+    <div id="side-panel" class="side-panel">
+        <button class="close-btn" onclick="closeSidePanel()">×</button>
+        <div id="panel-content"></div>
+    </div>
+    
+    <!-- 缩放指示器 -->
+    <div id="zoom-indicator" class="zoom-indicator">
+        缩放: 100%
+    </div>
+    
+    <!-- 统计面板 -->
+    <div id="stats-panel" class="stats-panel" style="display: none;">
+        <h6>图谱统计</h6>
+        <div id="stats-content"></div>
+    </div>
+    
+    <script defer src="js/large-knowledge-graph-data.js"></script>
+    <script defer src="js/runtime-config.js"></script>
+    <script defer src="js/app-config.js?v=20260529-api-origin"></script>
+<script defer src="js/detailed-knowledge-graph.js?v=20260525"></script>
+<script defer src="js/kg-library.js?v=c2-auto-20261217"></script><script defer src="js/dispatch-graph-source.js?v=c2-stage13"></script>
+</body>
+</html>

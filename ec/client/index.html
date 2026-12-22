@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>基于知识图谱的电碳核算系统 - 登录</title>
+    <link rel="stylesheet" href="css/style.css?v=20260528-aurora-auth">
+    <link rel="stylesheet" href="css/auth-aurora.css?v=20260529-see-through">
+</head>
+<body class="login-page auth-login-page">
+    <div id="loginThreeScene" class="particle-canvas" aria-hidden="true"></div>
+    <main class="auth-shell">
+        <section class="auth-stage" aria-label="用户登录">
+            <div class="auth-card auth-card-login" id="authCard">
+                <div class="auth-brand">
+                    <div class="brand-icon" aria-hidden="true">
+                        <span class="brand-orbit"></span>
+                        <span class="brand-node"></span>
+                    </div>
+                    <div>
+                        <p class="auth-kicker">Electric Carbon Intelligence</p>
+                        <h1>基于知识图谱的电碳核算系统</h1>
+                    </div>
+                </div>
+
+                <div class="auth-message-area" data-message-for="login"></div>
+
+                <form id="loginForm" class="auth-form" novalidate>
+                    <div class="form-group">
+                        <label for="loginEmail">邮箱</label>
+                        <input type="email" id="loginEmail" name="email" required placeholder="请输入邮箱地址" autocomplete="email">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="loginPassword">密码</label>
+                        <input type="password" id="loginPassword" name="password" required placeholder="请输入密码" autocomplete="current-password">
+                    </div>
+
+                    <button type="submit" class="login-btn">登录</button>
+
+                    <div class="register-link">
+                        <p>还没有账号？ <a href="register.html">立即注册</a></p>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-content">云南省智能系统与计算重点实验室提供技术支持</div>
+        </div>
+    </footer>
+
+    <script src="js/runtime-config.js"></script>
+    <script src="js/app-config.js?v=20260529-api-origin"></script>
+    <script src="js/auth-background.js?v=20260529-see-through"></script>
+    <script src="js/auth.js?v=bsns-1"></script>
+</body>
+</html>

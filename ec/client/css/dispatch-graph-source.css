@@ -1,0 +1,3 @@
+.dispatch-graph-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px;background:#edf5ef;color:#204b35;position:relative;z-index:2;font-size:13px}.dispatch-graph-toolbar select{max-width:320px;padding:5px;border:1px solid #b7cdc0;border-radius:4px}#node-details pre,#panel-content pre{max-height:300px;overflow:auto;font-size:12px}#node-details button,#panel-content button{margin:6px;padding:5px 8px}
+
+.graph-container:has(.dispatch-graph-toolbar),.main-graph-container:has(.dispatch-graph-toolbar){display:flex;flex-direction:column}.dispatch-graph-toolbar{flex:none}.graph-container:has(.dispatch-graph-toolbar)>svg,.main-graph-container:has(.dispatch-graph-toolbar)>svg{flex:1;min-height:0}

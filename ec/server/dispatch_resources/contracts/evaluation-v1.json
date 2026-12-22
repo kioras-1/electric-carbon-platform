@@ -1,0 +1,10 @@
+{
+  "protocol_id":"dispatch-evaluation-v1",
+  "frozen_before_neural_training":true,
+  "scope":"simulation-v1.1 默认168小时；仅当前连续单机/电厂上下限及需求下界模型",
+  "tolerances":{"energy_kwh":0.0001,"reference_gap_absolute_kg_co2e":0.0001,"reference_gap_relative":0.000001},
+  "split_policy":{"group":"完整自然日，禁止同一日跨集合","train_days":4,"validation_days":2,"test_days":1,"infeasible":"单列异常集，不进入可行训练/验证/测试","small_dataset":"168小时仅用于功能与初步实验；不得据此宣称真实场景泛化"},
+  "model_acceptance":{"raw_feasible_rate_min":0.95,"raw_infeasible_max_violation_kwh_report_required":true,"raw_feasible_emission_gap_to_reference_median_max_percent":5.0,"raw_feasible_emission_gap_to_reference_p95_max_percent":10.0,"raw_feasible_emission_sum_not_above_baseline":true,"nonfinite_or_missing_output_count_max":0,"infeasible_inputs_must_be_rejected":true,"metrics_on_repaired_outputs_must_be_separate":true,"latency":"报告模型推理及端到端耗时，不预设速度提升结论"},
+  "metric_policy":"分母为全部可行测试场景；排放差距只在原始可行且参考解通过检查的场景统计，同时报告覆盖数。零可行结果不能通过。异常场景在调用模型前由可行性检查拒绝。",
+  "change_policy":"以后扩充数据或调整标准必须建立新协议及新split_id；保留本协议和本次划分，不可覆盖后再声称通过原标准。"
+}

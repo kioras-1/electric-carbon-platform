@@ -1,0 +1,280 @@
+{
+  "contract_version": "1.0",
+  "prefix": "/api/carbon-factor",
+  "stage": 8,
+  "envelope": {
+    "success": "boolean",
+    "data": "object/array/null",
+    "error": "null or {code,message,details?}"
+  },
+  "available": [
+    {
+      "method": "GET",
+      "path": "/model-contract",
+      "stage": 4.1,
+      "meaning": "模型代码与输入输出说明；不是推理接口"
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "meaning": "service foundation status, not business readiness"
+    },
+    {
+      "method": "GET",
+      "path": "/contract"
+    },
+    {
+      "method": "GET",
+      "path": "/domain"
+    },
+    {
+      "method": "GET",
+      "path": "/formulas",
+      "meaning": "active formula catalog v2, execution_ready=true; GET does not execute a calculation"
+    },
+    {
+      "method": "POST",
+      "path": "/runs",
+      "stage": 7,
+      "meaning": "提交查询并返回202任务ID；可选Idempotency-Key，同键同查询返回原任务200"
+    },
+    {
+      "method": "GET",
+      "path": "/runs",
+      "stage": 7,
+      "meaning": "持久化历史分页，owner/admin权限，limit 1..100、offset非负、可按state筛选"
+    },
+    {
+      "method": "GET",
+      "path": "/datasets",
+      "stage": 2
+    },
+    {
+      "method": "GET",
+      "path": "/graph",
+      "stage": 2
+    },
+    {
+      "method": "GET",
+      "path": "/records",
+      "stage": 2,
+      "meaning": "分页查看原始记录；不执行时序聚合或模型推理"
+    },
+    {
+      "method": "GET",
+      "path": "/scenarios",
+      "stage": 2
+    },
+    {
+      "method": "POST",
+      "path": "/queries/preview",
+      "stage": 3,
+      "meaning": "规范查询与未评分候选；不返回标签或模型结果"
+    },
+    {
+      "method": "GET",
+      "path": "/samples/manifest",
+      "stage": 3
+    },
+    {
+      "method": "GET",
+      "path": "/samples",
+      "stage": 3,
+      "access": "admin"
+    },
+    {
+      "method": "GET",
+      "path": "/samples/<sample_id>",
+      "stage": 3,
+      "access": "admin",
+      "meaning": "训练标注查看，非模型预测"
+    },
+    {
+      "method": "GET",
+      "path": "/training-contract",
+      "stage": 3
+    },
+    {
+      "method": "POST",
+      "path": "/retrieval/preview",
+      "stage": 4.2,
+      "access": "user",
+      "meaning": "真实预训练BERT与训练权重检索；输出23个候选分数和选中实体，不使用离线标签，不计算因子"
+    },
+    {
+      "method": "POST",
+      "path": "/attributes/preview",
+      "stage": 5,
+      "access": "user",
+      "meaning": "真实检索后读取KG时序、检查覆盖与单位、汇总变量；失败422且不自动补齐，不计算因子"
+    },
+    {
+      "method": "GET",
+      "path": "/attributes-contract",
+      "stage": 5
+    },
+    {
+      "method": "POST",
+      "path": "/calculation/preview",
+      "stage": 6,
+      "access": "user",
+      "meaning": "真实检索与取数后执行安全公式树/DAG，返回直接/平均因子和逐节点轨迹；不创建持久任务"
+    },
+    {
+      "method": "GET",
+      "path": "/jobs-contract",
+      "stage": 7,
+      "meaning": "后台任务状态机与快照约定"
+    },
+    {
+      "method": "GET",
+      "path": "/runs/<run_id>",
+      "stage": 7,
+      "meaning": "任务状态、事件、阶段摘要与完整成功结果"
+    },
+    {
+      "method": "POST",
+      "path": "/runs/<run_id>/cancel",
+      "stage": 7,
+      "meaning": "持久化取消；运行中的单次算子结束后停止"
+    },
+    {
+      "method": "GET",
+      "path": "/runs/<run_id>/export",
+      "stage": 7,
+      "meaning": "下载查询、完整输入及各尝试阶段快照JSON"
+    },
+    {
+      "method": "GET",
+      "path": "/runs/<run_id>/presentation",
+      "stage": 8,
+      "access": "owner_or_admin",
+      "meaning": "只读固定任务快照的实际检索子图、变量、分组公式DAG、计算结果与证据；stage仍为任务阶段，service_stage为8"
+    }
+  ],
+  "planned": [
+    {
+      "method": "GET",
+      "path": "/runs/<id>",
+      "stage": 7
+    },
+    {
+      "method": "POST",
+      "path": "/runs/<id>/cancel",
+      "stage": 7
+    },
+    {
+      "method": "GET",
+      "path": "/runs/<id>/export",
+      "stage": 7
+    }
+  ],
+  "query_schema": "query-v1.schema.json",
+  "query_example": {
+    "dataset_id": "factor-demo-v1",
+    "dataset_version": 1,
+    "target_id": "area-a",
+    "target_type": "region",
+    "time_start": "2026-01-01T10:00:00+08:00",
+    "time_end": "2026-01-01T11:00:00+08:00",
+    "factor_type": "both",
+    "granularity": "hour",
+    "boundary_id": "simulation-generation-co2-v1"
+  },
+  "result_contract": {
+    "required": [
+      "run_id",
+      "state",
+      "query",
+      "dataset_version",
+      "model_version",
+      "formula_version",
+      "input_snapshot",
+      "retrieval_trace",
+      "coverage",
+      "formula_trace",
+      "results"
+    ],
+    "states": [
+      "queued",
+      "running",
+      "succeeded",
+      "failed",
+      "cancelled",
+      "interrupted"
+    ],
+    "results": "per bucket: target_id,time_start,time_end,boundary_id,local_generation_kwh,local_co2_kg,import_energy_kwh,import_co2_kg,direct_factor,average_factor,quality_flags",
+    "units": {
+      "energy": "kWh",
+      "emissions": "kgCO2",
+      "factor": "kgCO2/kWh"
+    },
+    "snapshot": "selected entities + relevant records + sources + data/model/formula hashes; immutable after job creation"
+  },
+  "error_codes": [
+    "BOUNDARY_MISMATCH",
+    "CAPACITY_VIOLATION",
+    "DATASET_NOT_FOUND",
+    "DATASET_TOPOLOGY_INVALID",
+    "DATA_COVERAGE_INCOMPLETE",
+    "DIVISION_BY_ZERO",
+    "DUPLICATE_RECORD",
+    "EMISSION_INPUT_CONFLICT",
+    "ENTITY_NOT_FOUND",
+    "FACTOR_UNDEFINED",
+    "FORBIDDEN",
+    "FORMULA_BINDING_CONFLICT",
+    "FORMULA_CATALOG_UNAVAILABLE",
+    "FORMULA_CYCLE",
+    "HOST_IDENTITY_REQUIRED",
+    "IDEMPOTENCY_CONFLICT",
+    "INVALID_EXPRESSION",
+    "INVALID_IDEMPOTENCY_KEY",
+    "INVALID_PAGINATION",
+    "INVALID_QUERY",
+    "INVALID_VALUE",
+    "JOB_DATABASE_UNAVAILABLE",
+    "JOB_SERVICE_UNAVAILABLE",
+    "MISSING_FORMULA",
+    "MISSING_VARIABLE",
+    "MODEL_NOT_READY",
+    "NONFINITE_RESULT",
+    "RECOVERY_LIMIT",
+    "REFERENCE_MISMATCH",
+    "RESOLUTION_MISMATCH",
+    "RESOURCE_UNAVAILABLE",
+    "RESOURCE_VERSION_CHANGED",
+    "RETRIEVAL_INCOMPLETE",
+    "RETRIEVAL_SCOPE_MISMATCH",
+    "SNAPSHOT_MISMATCH",
+    "SOURCE_ENERGY_INSUFFICIENT",
+    "SOURCE_MISMATCH",
+    "STAGE_NOT_READY",
+    "STALE_WORKER",
+    "TASK_INTERNAL_ERROR",
+    "UNIT_MISMATCH",
+    "UNSUPPORTED_TRANSIT",
+    "UPSTREAM_UNDEFINED",
+    "WORKER_ALREADY_RUNNING",
+    "ZERO_LOCAL_GENERATION",
+    "ZERO_TOTAL_SUPPLY"
+  ],
+  "access": {
+    "standalone": "localhost-only simulation development; no production accounts",
+    "A2": "business routes require host authorize and server identity; records owner/admin; data/model maintenance admin; health/contract read-only public"
+  },
+  "uploads": false,
+  "first_stage_ready_is_not_final_result": true,
+  "knowledge_query": {
+    "required": [
+      "dataset_id"
+    ],
+    "optional": {
+      "dataset_version": "positive integer, default 1",
+      "target_id": "graph presentation scope only",
+      "collection": "records collection allowlist",
+      "limit": "1..100",
+      "offset": "nonnegative integer"
+    }
+  }
+}

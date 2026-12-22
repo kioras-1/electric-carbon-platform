@@ -1,0 +1,14 @@
+{
+  "contracts": {
+    "training-run-v1.json": "227ab136373892ba5846bc62a61f0b870666a88c6ce3d5c4d304959f4c1461d2",
+    "retrieval-acceptance-v1.json": "3045cf1fc07930228c57d8f605750dfe3a46a5c4ba448fbc0a4136b0de77f18d"
+  },
+  "source_code": {
+    "encoder.py": "ad0401a6577c319126c51118154245e96c8531de0cce9fc6fe8dc84aabb95b1c",
+    "batching.py": "2b9822dee80a3dcc7d15c3d175d023828e317efcd442afc3f5ae0396b5b5999c",
+    "network.py": "3f99b97b7c6ba0688b0c2703e5b5367f98967cfec96ce17c22670c08bc1a5bde",
+    "checkpoint.py": "0932b19a76da93b8db7adb1202d6ec46c795e3f42d9e5ae88f218c4d6a29dd44"
+  },
+  "trainer_sha256": "4665b8f4f691739af070a0f1e0c3fd6dcb368d8c97639a0a31d65275eb4fe524",
+  "test_evaluated": false
+}

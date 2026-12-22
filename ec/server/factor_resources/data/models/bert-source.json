@@ -1,0 +1,42 @@
+{
+  "repository": "google-bert/bert-base-chinese",
+  "url": "https://huggingface.co/google-bert/bert-base-chinese",
+  "revision": "8f23c25b06e129b6c986331a13d8d025a92cf0ea",
+  "license": "Apache-2.0",
+  "files": {
+    "config.json": {
+      "size": 624,
+      "sha256": "88af762cfb15fa9ce183c84dcbfdc9d635196ba635dfe81f265fdd21d67f4c4c",
+      "upstream_lfs_sha256": null
+    },
+    "vocab.txt": {
+      "size": 109540,
+      "sha256": "45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c",
+      "upstream_lfs_sha256": null
+    },
+    "tokenizer.json": {
+      "size": 268943,
+      "sha256": "55c5edcfb8936895e019b2d8f97dcb547734f25b29f95009155f4c8c15649aae",
+      "upstream_lfs_sha256": null
+    },
+    "tokenizer_config.json": {
+      "size": 49,
+      "sha256": "0f6d13e6f4da6f9e24f22ada6bc3be571123d858d7c0c05a8a7cd55a9c23c2e8",
+      "upstream_lfs_sha256": null
+    },
+    "model.safetensors": {
+      "size": 411553788,
+      "sha256": "3404a1ffd8da507042e8161013ba2a4fc49858b4e3f8fbf5ce5724f94883aec3",
+      "upstream_lfs_sha256": "3404a1ffd8da507042e8161013ba2a4fc49858b4e3f8fbf5ce5724f94883aec3"
+    },
+    "README.md": {
+      "size": 1923,
+      "sha256": "80efb5c88f6c09c0f4b2f91380852a374f023e195954f21ff7221928487ce454",
+      "upstream_lfs_sha256": null
+    }
+  },
+  "pretrained": true,
+  "random_initialization": false,
+  "format": "upstream safetensors, not pickle",
+  "local_directory": "data/models/bert-base-chinese"
+}

@@ -1,0 +1,166 @@
+{
+  "formula_version": "factor-formulas-v2",
+  "boundary_id": "simulation-generation-co2-v1",
+  "execution_ready": true,
+  "variables": {
+    "fuel_mass_kg": "kg",
+    "carbon_fraction": "1",
+    "oxidation_fraction": "1",
+    "fuel_co2_kg": "kgCO2",
+    "unit_co2_kg": "kgCO2",
+    "generation_kwh": "kWh",
+    "local_co2_kg": "kgCO2",
+    "local_generation_kwh": "kWh",
+    "source_direct_factor": "kgCO2/kWh",
+    "import_energy_kwh": "kWh",
+    "flow_co2_kg": "kgCO2",
+    "import_co2_kg": "kgCO2",
+    "total_import_kwh": "kWh",
+    "direct_factor": "kgCO2/kWh",
+    "average_factor": "kgCO2/kWh"
+  },
+  "entries": [
+    {
+      "id": "F01",
+      "name": "fuel_co2",
+      "expression": "fuel_mass_kg * carbon_fraction * oxidation_fraction * 44 / 12",
+      "inputs": [
+        "fuel_mass_kg",
+        "carbon_fraction",
+        "oxidation_fraction"
+      ],
+      "output": "fuel_co2_kg",
+      "output_unit": "kgCO2",
+      "depends_on": [],
+      "literal_units": {
+        "44": "kgCO2/kg"
+      }
+    },
+    {
+      "id": "F02",
+      "name": "unit_co2",
+      "expression": "sum(fuel_co2_kg)",
+      "inputs": [
+        "fuel_co2_kg"
+      ],
+      "output": "unit_co2_kg",
+      "output_unit": "kgCO2",
+      "depends_on": [
+        "F01"
+      ]
+    },
+    {
+      "id": "F03",
+      "name": "local_co2",
+      "expression": "sum(unit_co2_kg)",
+      "inputs": [
+        "unit_co2_kg"
+      ],
+      "output": "local_co2_kg",
+      "output_unit": "kgCO2",
+      "depends_on": [
+        "F02"
+      ]
+    },
+    {
+      "id": "F04",
+      "name": "local_generation",
+      "expression": "sum(generation_kwh)",
+      "inputs": [
+        "generation_kwh"
+      ],
+      "output": "local_generation_kwh",
+      "output_unit": "kWh",
+      "depends_on": []
+    },
+    {
+      "id": "F05",
+      "name": "direct_factor",
+      "expression": "local_co2_kg / local_generation_kwh",
+      "inputs": [
+        "local_co2_kg",
+        "local_generation_kwh"
+      ],
+      "output": "direct_factor",
+      "output_unit": "kgCO2/kWh",
+      "depends_on": [
+        "F03",
+        "F04"
+      ]
+    },
+    {
+      "id": "F06",
+      "name": "flow_co2",
+      "expression": "source_direct_factor * import_energy_kwh",
+      "inputs": [
+        "source_direct_factor",
+        "import_energy_kwh"
+      ],
+      "output": "flow_co2_kg",
+      "output_unit": "kgCO2",
+      "depends_on": []
+    },
+    {
+      "id": "F07",
+      "name": "import_co2",
+      "expression": "sum(flow_co2_kg)",
+      "inputs": [
+        "flow_co2_kg"
+      ],
+      "output": "import_co2_kg",
+      "output_unit": "kgCO2",
+      "depends_on": [
+        "F06"
+      ]
+    },
+    {
+      "id": "F08",
+      "name": "import_generation",
+      "expression": "sum(import_energy_kwh)",
+      "inputs": [
+        "import_energy_kwh"
+      ],
+      "output": "total_import_kwh",
+      "output_unit": "kWh",
+      "depends_on": []
+    },
+    {
+      "id": "F09",
+      "name": "average_factor",
+      "expression": "(local_co2_kg + import_co2_kg) / (local_generation_kwh + total_import_kwh)",
+      "inputs": [
+        "local_co2_kg",
+        "import_co2_kg",
+        "local_generation_kwh",
+        "total_import_kwh"
+      ],
+      "output": "average_factor",
+      "output_unit": "kgCO2/kWh",
+      "depends_on": [
+        "F03",
+        "F04",
+        "F07",
+        "F08"
+      ]
+    }
+  ],
+  "selection_rules": [
+    "unit CO2 can be read directly from a compatible CO2 record, or computed through F01/F02; never use both",
+    "F01 is a transparent fuel-carbon engineering formula, not a claim that the patent fixes this exact fuel recipe",
+    "F06 source_direct_factor is a qualified leaf observation or a separately resolved source-region direct-factor dependency",
+    "sum nodes expand by unit, fuel or flow instance; identical logical formula IDs do not imply reusing outputs across entities",
+    "empty import sums are zero only when data coverage confirms no import, not when records are missing",
+    "safe arithmetic AST and explicit variable mapping; do not execute arbitrary expression strings with eval",
+    "query window factor is computed from window totals, never mean of individual factor values"
+  ],
+  "stage": 6,
+  "engine": "typed safe arithmetic trees and topological DAG execution",
+  "base_contract": "formulas-v1.json",
+  "zero_policies": {
+    "target_direct": "null with ZERO_LOCAL_GENERATION",
+    "source_direct": "null with ZERO_SOURCE_GENERATION, positive flow depending on it fails",
+    "average": "null with ZERO_TOTAL_SUPPLY",
+    "other_division": "error"
+  },
+  "execution_scope": "synchronous calculation preview only; persistent tasks in stage 7"
+}

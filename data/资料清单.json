@@ -1,0 +1,77 @@
+{
+  "data_nature": "synthetic_development_documents",
+  "not_real_measurements": true,
+  "not_automatic_business_fallback": true,
+  "files": [
+    {
+      "path": "data\\01_三厂联合调度\\完整业务数据.json",
+      "sha256": "6139f1d8f0059f39cfe8c48550cb67a68a1dba495ba41d65b9514409c3b477c8",
+      "bytes": 444443
+    },
+    {
+      "path": "data\\01_三厂联合调度\\完整业务数据.xlsx",
+      "sha256": "fc51d61f5fceb5af83230f98b9eaf28eb8f15873d40938ef2c41cfcc1c89f8a8",
+      "bytes": 73482
+    },
+    {
+      "path": "data\\01_三厂联合调度\\抽取输入.docx",
+      "sha256": "9043bc1fb846849b69c8c04e970a4c2f33128045eeb2242c675b60b3ec1c6998",
+      "bytes": 38109
+    },
+    {
+      "path": "data\\01_三厂联合调度\\抽取输入.txt",
+      "sha256": "038514f28d7a69346a34ee822dfff6422200a3e8fc27582bd902134d76bbcd8d",
+      "bytes": 1926
+    },
+    {
+      "path": "data\\02_电厂直接因子\\完整业务数据.json",
+      "sha256": "4fe7a80ef1ac7127700fe7d4ee63babd2b79994c1ae90c1f8fa047dcf020cd36",
+      "bytes": 2791419
+    },
+    {
+      "path": "data\\02_电厂直接因子\\完整业务数据.xlsx",
+      "sha256": "45e60ff92aef8797c001f65cc193890534164e8a4a0a7ff97fa0b910018076b0",
+      "bytes": 322585
+    },
+    {
+      "path": "data\\02_电厂直接因子\\抽取输入.docx",
+      "sha256": "c72c6b2a1eb123888a971376d296ba603c6d058893360fe19848c01071f2e2ab",
+      "bytes": 38741
+    },
+    {
+      "path": "data\\02_电厂直接因子\\抽取输入.txt",
+      "sha256": "c6b5ad37512561c982c0eb6882f89e3c38e51ee7a448cc3996c8d9357478fcb3",
+      "bytes": 2979
+    },
+    {
+      "path": "data\\03_区域调入修正因子\\完整业务数据.json",
+      "sha256": "4fe7a80ef1ac7127700fe7d4ee63babd2b79994c1ae90c1f8fa047dcf020cd36",
+      "bytes": 2791419
+    },
+    {
+      "path": "data\\03_区域调入修正因子\\完整业务数据.xlsx",
+      "sha256": "45e60ff92aef8797c001f65cc193890534164e8a4a0a7ff97fa0b910018076b0",
+      "bytes": 322585
+    },
+    {
+      "path": "data\\03_区域调入修正因子\\抽取输入.docx",
+      "sha256": "e0dacd92da926083e1c7983992a110d9348c53a422ffc6f90d55b588d71a74af",
+      "bytes": 38739
+    },
+    {
+      "path": "data\\03_区域调入修正因子\\抽取输入.txt",
+      "sha256": "f34c0b93c87ce151093fbec6d35b197b7af7800fa1d2a784cb5ca059d4688e5c",
+      "bytes": 2975
+    }
+  ],
+  "expected_results_for_review_only": {
+    "changes": {
+      "dispatch": 1,
+      "factor": 168
+    },
+    "dispatch_energy": 4652.616,
+    "direct_factor": 0.275986036036201,
+    "average_factor": 0.33858784649534196,
+    "source": "Independent arithmetic from original operands with documented demand +10kWh and wind -5% edits; never model inputs"
+  }
+}

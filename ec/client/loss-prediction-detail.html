@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>线损预测 - 详情</title>
+  <link rel="stylesheet" href="css/style.css?v=20260530-layout">
+  <script src="vendor/echarts-5.6.0.min.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <h1>线损预测 - 详情</h1>
+      <div class="header-actions">
+        <button class="back-btn" onclick="window.location.href='loss-prediction-overview.html'">返回总览</button>
+        <button class="logout-btn" onclick="localStorage.removeItem('token');window.location.href='index.html'">退出登录</button>
+      </div>
+    </div>
+  </header>
+  <main class="main">
+    <div class="container">
+      <div class="action-bar" style="margin-bottom:12px;padding:12px 16px;">
+        <div class="action-left" style="display:flex;gap:8px;align-items:center;">
+          <select id="nodeType" class="form-select" style="min-width:140px;height:32px;font-size:12px;">
+            <option value="station">台区</option>
+            <option value="line">配电线</option>
+          </select>
+          <select id="nodeId" class="form-select" style="min-width:140px;height:32px;font-size:12px;">
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+          </select>
+        </div>
+        <div class="action-right">
+          <button class="calculate-btn" style="padding:8px 12px;" onclick="refresh()">刷新</button>
+        </div>
+      </div>
+
+      <div class="tools-container">
+        <div class="calculation-card" style="margin-bottom:12px;padding:16px;">
+          <h3>预测 vs 实际（柱状对比）</h3>
+          <div id="chart-bar" style="height:300px;"></div>
+        </div>
+        <div class="calculation-card" style="margin-bottom:12px;padding:16px;">
+          <h3>时空特征融合</h3>
+          <div id="chart-pie" style="height:280px;"></div>
+          <div id="fusionExplain" class="system-message" style="margin-top:8px;"></div>
+        </div>
+        <div class="calculation-card" style="padding:16px;">
+          <h3>预测精度拆解</h3>
+          <div class="documents-table">
+            <table>
+              <thead><tr><th>指标</th><th>该节点</th><th>区域平均</th></tr></thead>
+              <tbody id="metricTable"></tbody>
+            </table>
+          </div>
+          <div class="system-message" style="margin-top:8px;" id="contrib"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+      <script src="js/runtime-config.js"></script>
+    <script src="js/app-config.js?v=20260529-api-origin"></script>
+<script src="js/loss-prediction.js"></script>
+  <script>
+    async function refresh() {
+      if (!LP.checkLogin()) return;
+      const nodeType = document.getElementById('nodeType').value;
+      const nodeId = document.getElementById('nodeId').value;
+      const data = await LP.detail(nodeType, nodeId);
+
+      const bar = echarts.init(document.getElementById('chart-bar'));
+      bar.setOption({
+        tooltip:{},
+        xAxis:{ type:'category', data: data.times },
+        yAxis:{ type:'value' },
+        series:[
+          { type:'bar', name:'预测值', data: data.pred },
+          { type:'bar', name:'实际值', data: data.actual }
+        ]
+      });
+
+      const pie=echarts.init(document.getElementById('chart-pie'));
+      pie.setOption({ series:[{ type:'pie', radius:'60%', data:[ { name:'结构特征', value:data.fusion.struct }, { name:'时序特征', value:data.fusion.temporal } ] }] });
+      document.getElementById('fusionExplain').textContent = data.fusion.explain;
+
+      const tbody=document.getElementById('metricTable');
+      tbody.innerHTML = data.table.map(r=>`<tr><td>${r.metric}</td><td>${r.node}</td><td>${r.region}</td></tr>`).join('');
+      document.getElementById('contrib').textContent = '特征贡献度TOP3：' + data.contrib.join(' > ');
+    }
+    document.addEventListener('DOMContentLoaded', refresh);
+  </script>
+</body>
+</html>
+
+

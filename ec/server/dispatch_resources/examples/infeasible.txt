@@ -1,0 +1,25 @@
+低碳发电调度输入 / 供电不足
+仿真示例，非真实电网数据。电量单位：kWh。
+机组关系、能源类型与排放参数沿用系统内标准仿真图谱。
+scene_id = scene-00015
+time_start = 2026-01-01T14:00:00+08:00
+demand_kwh = 7669.248
+机组能力 / Unit ID     Min kWh     Max kWh
+unit-01-thermal  200.000  1000.000
+unit-01-hydro  0.000  537.314
+unit-01-wind  0.000  429.129
+unit-01-solar  0.000  606.218
+unit-02-thermal  200.000  1000.000
+unit-02-hydro  0.000  510.071
+unit-02-wind  0.000  486.113
+unit-02-solar  0.000  606.218
+unit-03-thermal  200.000  1000.000
+unit-03-hydro  0.000  481.747
+unit-03-wind  0.000  179.954
+unit-03-solar  0.000  606.218
+电厂能力 / Plant ID     Min kWh     Max kWh
+plant-01  200.000  2366.848
+plant-02  200.000  2394.210
+plant-03  200.000  2086.485
+要求：满足需求、机组能力与电厂能力约束，以低排放为目标。
+导入后请核对识别结果，确认后再计算。

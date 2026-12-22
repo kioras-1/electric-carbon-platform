@@ -1,0 +1,109 @@
+{
+  "units": {
+    "kWh": {
+      "canonical": "kWh",
+      "multiplier": 1,
+      "quantity": "energy"
+    },
+    "MWh": {
+      "canonical": "kWh",
+      "multiplier": 1000,
+      "quantity": "energy"
+    },
+    "GWh": {
+      "canonical": "kWh",
+      "multiplier": 1000000,
+      "quantity": "energy"
+    },
+    "kg": {
+      "canonical": "kg",
+      "multiplier": 1,
+      "quantity": "mass"
+    },
+    "t": {
+      "canonical": "kg",
+      "multiplier": 1000,
+      "quantity": "mass"
+    },
+    "kgCO2": {
+      "canonical": "kgCO2",
+      "multiplier": 1,
+      "quantity": "CO2_mass"
+    },
+    "tCO2": {
+      "canonical": "kgCO2",
+      "multiplier": 1000,
+      "quantity": "CO2_mass"
+    },
+    "kgCO2e": {
+      "canonical": "kgCO2e",
+      "multiplier": 1,
+      "quantity": "CO2e_mass"
+    },
+    "tCO2e": {
+      "canonical": "kgCO2e",
+      "multiplier": 1000,
+      "quantity": "CO2e_mass"
+    },
+    "1": {
+      "canonical": "1",
+      "multiplier": 1,
+      "quantity": "fraction"
+    },
+    "%": {
+      "canonical": "1",
+      "multiplier": 0.01,
+      "quantity": "fraction"
+    },
+    "kgCO2/kWh": {
+      "canonical": "kgCO2/kWh",
+      "multiplier": 1,
+      "quantity": "CO2_intensity"
+    },
+    "tCO2/MWh": {
+      "canonical": "kgCO2/kWh",
+      "multiplier": 1,
+      "quantity": "CO2_intensity"
+    },
+    "gCO2/kWh": {
+      "canonical": "kgCO2/kWh",
+      "multiplier": 0.001,
+      "quantity": "CO2_intensity"
+    }
+  },
+  "unresolved_aliases": [
+    "M Wh",
+    "t CO2",
+    "吨碳",
+    "标煤",
+    "碳排放"
+  ],
+  "forbidden_implicit_conversions": [
+    "CO2e→CO2",
+    "kgC→kgCO2",
+    "kW/MW→kWh without declared interval and integration basis",
+    "annual/day totals→hourly",
+    "plant total→unit allocation",
+    "actual generation→capacity/demand"
+  ],
+  "dispatch_parameter_units": {
+    "alpha": "kgCO2e/kWh^2",
+    "beta": "kgCO2e/kWh",
+    "gamma": "kgCO2e",
+    "delta": "kgCO2e",
+    "epsilon": "1/kWh",
+    "factor_kg_per_kwh": "kgCO2e/kWh"
+  },
+  "time": {
+    "timezone": "Asia/Shanghai",
+    "offset": "+08:00",
+    "interval": "[start,end)",
+    "atomic_resolution": "hour",
+    "missing_is_zero": false
+  },
+  "external_factor_policy": "positive incoming hour requires source direct factor; explicit zero incoming needs no factor in query scope",
+  "internal_transfer_policy": "both endpoints within selected city are excluded, not imported emissions",
+  "same_hour_transit": "not supported by existing consumer; retained as data but not eligible for current average-factor profile",
+  "identity": "same name or same legacy ID in different namespaces is not proof of same entity",
+  "formula_policy": "retain patent formulas; backend verification only in stage12; no extracted formula input here"
+}
