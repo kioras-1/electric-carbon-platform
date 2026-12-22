@@ -1036,8 +1036,8 @@
   },
   {
     "path": "ec/server/app.py",
-    "bytes": 37636,
-    "sha256": "45ec59df781e9a3e505ee536598b90c3cb8f84ed0be25ca3ab8293b36d9c5762"
+    "bytes": 37648,
+    "sha256": "e234429de8363b48e09b5176638e1c8b7f6468367d208236884fa6916318a4fa"
   },
   {
     "path": "ec/server/change_super_admin_password.py",

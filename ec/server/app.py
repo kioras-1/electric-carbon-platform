@@ -233,7 +233,7 @@ def login():
         
         # 验证密码（支持哈希和明文兼容）
         password_valid = False
-        if user['password'].startswith('pbkdf2:sha256:'):
+        if user['password'].startswith(('pbkdf2:', 'scrypt:')):
             # 哈希密码
             password_valid = check_password_hash(user['password'], password)
         else:
@@ -598,7 +598,7 @@ def change_own_password():
             }), 400
         
         # 验证旧密码
-        if current_user['password'].startswith('pbkdf2:sha256:'):
+        if current_user['password'].startswith(('pbkdf2:', 'scrypt:')):
             if not check_password_hash(current_user['password'], old_password):
                 return jsonify({
                     'success': False,
