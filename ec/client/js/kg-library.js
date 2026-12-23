@@ -1,7 +1,7 @@
 /* The existing KG screen browses saved documents and published business graphs. */
 (() => {
  const token=localStorage.getItem('token');
- async function get(path){const r=await fetch('/api/'+path,{headers:{Authorization:'Bearer '+token}}),b=await r.json();if(!r.ok||b.success===false)throw Error(b.error?.message||b.message||'资料图谱读取失败');return b.data??b;}
+ async function get(path){const r=await fetch(location.pathname.replace(/[^/]*$/,'')+'api/'+path,{headers:{Authorization:'Bearer '+token}}),b=await r.json();if(!r.ok||b.success===false)throw Error(b.error?.message||b.message||'资料图谱读取失败');return b.data??b;}
  const titles={dispatch:'进入低碳调度',factor_direct:'进入直接因子计算',factor_average:'进入平均因子计算'};
  function anchor(parent,text,href){const a=document.createElement('a');a.textContent=text;a.href=href;a.style.marginRight='14px';parent.append(a);}
  window.KGCatalog={

@@ -1,6 +1,7 @@
 /* Use the same versioned knowledge store as dispatch; no hardcoded-data fallback. */
 (() => {
- const api=async path=>{const r=await fetch('/api/dispatch'+path),b=await r.json();if(!r.ok)throw new Error(b.error?.message||'图谱加载失败');return b.data;};
+ const base=location.pathname.replace(/[^/]*$/,'');
+ const api=async path=>{const r=await fetch(base+'api/dispatch'+path),b=await r.json();if(!r.ok)throw new Error(b.error?.message||'图谱加载失败');return b.data;};
  const relations={CONTAINS_PLANT:'包含电厂',HAS_UNIT:'拥有机组',USES_ENERGY:'使用能源'};
  function preferred(){try{return JSON.parse(sessionStorage.getItem('a2-dispatch-graph-selection')||'{}');}catch{return {};}}
  async function source(graph,stamp){

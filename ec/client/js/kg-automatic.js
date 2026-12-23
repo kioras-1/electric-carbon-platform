@@ -80,7 +80,7 @@
         }
         box.textContent = '正在自动检查业务数据并同步计算快照，请稍候…';
         inflight = (async () => {
-            const r = await fetch('/api/knowledge-graph/automatic/sync', {
+            const r = await fetch(location.pathname.replace(/[^/]*$/, '') + 'api/knowledge-graph/automatic/sync', {
                 method: 'POST',
                 headers: { Authorization: 'Bearer ' + localStorage.getItem('token'), 'Content-Type': 'application/json' },
                 body: JSON.stringify(draft ? { draft_id: draft } : {}),
