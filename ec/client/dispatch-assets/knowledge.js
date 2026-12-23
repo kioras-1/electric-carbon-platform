@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), labels={normal:'正常',peak:'高需求',low_renewable:'低风光',unit_derating:'机组降额',infeasible:'供电不足'};
 let selected=null, scenarioId=null, revision=0, acceptedModel=null;
 function status(text,error=false){$('status').textContent=text;$('status').className=error?'error':'';}
-async function api(path,options={}){const r=await fetch('/api/dispatch'+path,options),b=await r.json();if(!r.ok||!b.success)throw new Error(b.error?.message||'请求失败');return b.data;}
+async function api(path,options={}){const r=await fetch(location.pathname.replace(/[^/]*$/,'')+'api/dispatch'+path,options),b=await r.json();if(!r.ok||!b.success)throw new Error(b.error?.message||'请求失败');return b.data;}
 function query(){return new URLSearchParams({dataset_id:selected.dataset_id,version:selected.version});}
 function option(el,value,text){const o=document.createElement('option');o.value=value;o.textContent=text;el.append(o);}
 async function refresh(preferred){const rows=await api('/datasets');$('dataset').replaceChildren();rows.forEach((r,i)=>option($('dataset'),i,`${r.dataset_id} · v${r.version}`));if(!rows.length){status('尚无数据，请生成或导入。');return;}const i=preferred?rows.findIndex(r=>r.dataset_id===preferred.dataset_id&&r.version===preferred.version):0;$('dataset').value=String(Math.max(0,i));$('dataset').onchange=()=>load(rows[Number($('dataset').value)]).catch(e=>status(e.message,true));await load(rows[Number($('dataset').value)]);}

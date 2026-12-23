@@ -1,17 +1,18 @@
 /* Shared A2 session adapter for the migrated workbench and legacy graph views. */
 (() => {
  const nativeFetch=window.fetch.bind(window);let redirected=false;
+ const base=location.pathname.replace(/[^/]*$/,''),dispatchPrefix=base+'api/dispatch';
  function login(){if(!redirected){redirected=true;window.location.replace('index.html');}}
  window.dispatchSessionReady=(async()=>{
   const token=localStorage.getItem('token');if(!token){login();throw new Error('请先登录');}
-  const response=await nativeFetch('/api/dispatch/session',{headers:{Authorization:'Bearer '+token}}),body=await response.json();
+  const response=await nativeFetch(dispatchPrefix+'/session',{headers:{Authorization:'Bearer '+token}}),body=await response.json();
   if(!response.ok){login();throw new Error(body.error?.message||'登录已失效');}
   window.DISPATCH_SESSION=body.data;return body.data;
  })();
  window.dispatchSessionReady.catch(()=>{});
  window.fetch=async(input,options={})=>{
   const url=new URL(typeof input==='string'?input:input.url,location.href);
-  if(url.origin!==location.origin||!url.pathname.startsWith('/api/dispatch'))return nativeFetch(input,options);
+  if(url.origin!==location.origin||!url.pathname.startsWith(dispatchPrefix))return nativeFetch(input,options);
   await window.dispatchSessionReady;
   const headers=new Headers(options.headers||(input instanceof Request?input.headers:undefined));
   headers.set('Authorization','Bearer '+localStorage.getItem('token'));
@@ -19,7 +20,7 @@
  };
  document.addEventListener('click',async event=>{
   const link=event.target.closest('a[href]');if(!link)return;const url=new URL(link.href,location.href);
-  if(url.origin!==location.origin||!url.pathname.startsWith('/api/dispatch'))return;
+  if(url.origin!==location.origin||!url.pathname.startsWith(dispatchPrefix))return;
   event.preventDefault();try{const r=await fetch(url.href);if(!r.ok){const e=await r.json();throw new Error(e.error?.message||'下载失败');}
    const blob=await r.blob(),target=URL.createObjectURL(blob),a=document.createElement('a');a.href=target;
    a.download=r.headers.get('Content-Disposition')?.match(/filename="([^"]+)"/)?.[1]||'dispatch-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(target),1000);

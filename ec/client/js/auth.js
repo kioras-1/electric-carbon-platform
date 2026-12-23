@@ -1,7 +1,7 @@
 const API_BASE_URL = window.APP_CONFIG?.coreApiBaseUrl || `${window.location.origin}/api`;
 
 function getApiBases() {
-    const originBase = `${window.location.origin}/api`;
+    const originBase = window.APP_CONFIG?.coreApiBaseUrl || `${window.location.origin}${window.location.pathname.replace(/[^/]*$/, '')}api`;
     return Array.from(new Set([originBase, API_BASE_URL]));
 }
 

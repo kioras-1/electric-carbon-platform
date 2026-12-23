@@ -7,7 +7,7 @@ document.querySelectorAll('[data-tab]').forEach(el=>el.onclick=()=>tab(el.datase
 const firstResultPanel=document.querySelector('[data-panel="results"]');firstResultPanel.before($('savedResults'));
 const chartContainer=document.createElement('div');chartContainer.id='trainingCharts';$('trainingDetails').before(chartContainer);
 function action(text,callback){const b=document.createElement('button');b.textContent=text;b.onclick=()=>Promise.resolve(callback()).catch(e=>{$('jobStatus').textContent=e.message;});return b;}
-function exportLink(text,id,format){const a=document.createElement('a');a.textContent=text;a.href=`/api/dispatch/runs/${id}/export?format=${format}`;a.setAttribute('download','');return a;}
+function exportLink(text,id,format){const a=document.createElement('a');a.textContent=text;a.href=location.pathname.replace(/[^/]*$/,'')+`api/dispatch/runs/${id}/export?format=${format}`;a.setAttribute('download','');return a;}
 function currentInput(){if(!selected||!scenarioId)throw new Error('请先选择场景');return {dataset_id:selected.dataset_id,version:selected.version,scenario_id:scenarioId};}
 async function openEntity(snapshot,uid){await refresh({dataset_id:snapshot.dataset_id,version:snapshot.dataset_version});$('scenario').value=snapshot.scenario.scenario_id;await show();const q=query();q.set('scenario_id',snapshot.scenario.scenario_id);$('entity').textContent=JSON.stringify(await api('/graph/entities/'+encodeURIComponent(uid)+'?'+q),null,2);tab('knowledge');}
 function renderRun(job){

@@ -25,7 +25,7 @@
  panel.append(head,toolbar,host,evidence,note);
  const main=document.querySelector('main')||document.body;main.prepend(panel);
 
- async function get(path){const r=await fetch('/api/'+path,{headers:{Authorization:'Bearer '+localStorage.getItem('token')}}),b=await r.json();if(!r.ok||b.success===false)throw Error(b.error?.message||b.message||'综合图读取失败');return b.data??b;}
+ async function get(path){const r=await fetch(location.pathname.replace(/[^/]*$/,'')+'api/'+path,{headers:{Authorization:'Bearer '+localStorage.getItem('token')}}),b=await r.json();if(!r.ok||b.success===false)throw Error(b.error?.message||b.message||'综合图读取失败');return b.data??b;}
  async function draw(stamp){
   const renderStamp=++renderGeneration;
   delete host.dataset.rendered;

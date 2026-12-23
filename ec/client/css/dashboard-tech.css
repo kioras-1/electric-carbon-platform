@@ -1097,4 +1097,16 @@ html[data-theme="light"] .stack-chip {
     .pipeline-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .status-beacon span:last-child { display: none; }
     .user-pill span:last-child { display: none; }
+    .hud-header-inner { padding: 0 12px; gap: 8px; }
+    .brand-lockup { flex-shrink: 0; gap: 8px; }
+    .brand-emblem { width: 34px; height: 34px; }
+    .brand-title { font-size: 14px; white-space: nowrap; }
+    .brand-sub { display: none; }
+    .hud-controls { gap: 6px; flex-shrink: 0; }
+    .hud-btn span { display: none; }
+    .hud-btn { padding: 0 9px; }
+    .user-pill { padding: 0 8px 0 5px; }
+}
+@media (max-width: 360px) {
+    .status-beacon { display: none; }
 }
